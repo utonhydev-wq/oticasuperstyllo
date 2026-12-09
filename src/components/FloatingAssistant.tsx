@@ -89,34 +89,34 @@ export function FloatingAssistant() {
         role="dialog"
         aria-label="Atendimento da Ótica Super Styllo"
         aria-hidden={!isOpen}
-        className={`origin-bottom-right w-[calc(100vw-2rem)] sm:w-[370px] max-h-[min(460px,calc(100dvh-13rem))] rounded-2xl border border-[#E8E2D5] dark:border-[#1D4238] bg-white dark:bg-[#0D241E] shadow-[0_18px_40px_-12px_rgba(6,53,44,0.22)] dark:shadow-[0_22px_48px_-12px_rgba(0,0,0,0.75)] flex flex-col overflow-hidden transition-[opacity,transform,background-color] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        className={`origin-bottom-right w-[calc(100vw-2rem)] sm:w-[330px] lg:w-[340px] max-h-[min(390px,calc(100dvh-14rem))] rounded-2xl border border-[#E8E2D5] dark:border-[#1D4238] bg-white dark:bg-[#0D241E] shadow-[0_18px_40px_-12px_rgba(6,53,44,0.22)] dark:shadow-[0_22px_48px_-12px_rgba(0,0,0,0.75)] flex flex-col overflow-hidden transition-[opacity,transform,background-color] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           isOpen
             ? 'opacity-100 translate-y-0 scale-100 pointer-events-auto'
             : 'opacity-0 translate-y-3 scale-95 pointer-events-none'
         }`}
       >
         {/* Header */}
-        <div className="bg-white dark:bg-[#091D18] px-4 py-3.5 flex items-center justify-between gap-3 border-b border-[#E8E2D5] dark:border-[#1D4238] shrink-0">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <span className="w-9 h-9 rounded-full aspect-square bg-[#06352C] p-0.5 border border-[#C9A44C]/65 dark:border-[#D9B253]/70 flex items-center justify-center shrink-0 overflow-hidden">
+        <div className="bg-white dark:bg-[#091D18] px-3.5 py-2.5 flex items-center justify-between gap-2.5 border-b border-[#E8E2D5] dark:border-[#1D4238] shrink-0">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="w-7 h-7 rounded-full aspect-square bg-[#06352C] p-0.5 border border-[#C9A44C]/65 dark:border-[#D9B253]/70 flex items-center justify-center shrink-0 overflow-hidden">
               {!logoError ? (
                 <img
                   src={BRAND.logoSrc}
                   alt="Logo Ótica Super Styllo"
                   onError={() => setLogoError(true)}
                   className="w-full h-full rounded-full object-contain"
-                  width={36}
-                  height={36}
+                  width={28}
+                  height={28}
                 />
               ) : (
-                <span className="font-serif text-xs font-semibold text-[#C9A44C]">SS</span>
+                <span className="font-serif text-[10px] font-semibold text-[#C9A44C]">SS</span>
               )}
             </span>
             <div className="min-w-0">
-              <p className="font-serif text-lg font-semibold leading-tight text-[#06352C] dark:text-[#F5F1E8]">
+              <p className="text-sm font-semibold leading-tight text-[#06352C] dark:text-[#F5F1E8]">
                 {BRAND.name}
               </p>
-              <p className="text-[0.72rem] text-[#4B5B55] dark:text-[#D5E2DD] leading-tight">
+              <p className="text-[11px] text-[#4B5B55] dark:text-[#D5E2DD] leading-tight">
                 Atendimento informativo · Cavaleiro
               </p>
             </div>
@@ -127,21 +127,21 @@ export function FloatingAssistant() {
             tabIndex={isOpen ? 0 : -1}
             onClick={() => setIsOpen(false)}
             aria-label="Fechar atendimento"
-            className="w-11 h-11 -mr-1.5 rounded-xl flex items-center justify-center text-[#4B5B55] dark:text-[#D5E2DD] hover:text-[#06352C] dark:hover:text-[#F5F1E8] hover:bg-[#06352C]/8 dark:hover:bg-white/10 active:scale-[0.96] transition-[transform,background-color,color] duration-220 ease-[cubic-bezier(0.22,1,0.36,1)] shrink-0"
+            className="w-8 h-8 -mr-1 rounded-lg flex items-center justify-center text-[#4B5B55] dark:text-[#D5E2DD] hover:text-[#06352C] dark:hover:text-[#F5F1E8] hover:bg-[#06352C]/8 dark:hover:bg-white/10 active:scale-[0.96] transition-[transform,background-color,color] duration-220 ease-[cubic-bezier(0.22,1,0.36,1)] shrink-0"
           >
-            <X className="w-5 h-5" aria-hidden="true" />
+            <X className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
 
         {/* Messages Stream */}
-        <div className="flex-1 min-h-0 overflow-y-auto px-4 py-4 space-y-3.5 bg-[#FAF8F4] dark:bg-[#071713]">
+        <div className="flex-1 min-h-0 overflow-y-auto chat-scrollbar px-3.5 py-2.5 space-y-2 bg-[#FAF8F4] dark:bg-[#071713]">
           {messages.map((msg) => (
             <div
               key={msg.id}
               className={`flex flex-col ${msg.sender === 'user' ? 'items-end' : 'items-start'}`}
             >
               <div
-                className={`max-w-[90%] rounded-2xl px-3.5 py-2.5 text-[0.88rem] leading-relaxed ${
+                className={`max-w-[90%] rounded-2xl px-3 py-2 text-[13px] leading-snug ${
                   msg.sender === 'user'
                     ? 'bg-[#06352C] dark:bg-[#145943] text-[#FAF8F4] rounded-br-sm'
                     : 'bg-white dark:bg-[#0D241E] text-[#182420] dark:text-[#F5F1E8] border border-[#E8E2D5] dark:border-[#1D4238] shadow-[0_2px_10px_-4px_rgba(6,53,44,0.06)] rounded-bl-sm'
@@ -155,15 +155,15 @@ export function FloatingAssistant() {
                     target="_blank"
                     rel="noopener noreferrer"
                     tabIndex={isOpen ? 0 : -1}
-                    className="mt-3 flex items-center justify-center gap-2.5 w-full px-5 py-3.5 rounded-xl border border-[#C9A44C]/65 dark:border-[#D9B253]/45 bg-[#FAF8F4] dark:bg-[#071713] text-[#06352C] dark:text-[#F5F1E8] text-xs font-semibold text-center leading-snug box-border overflow-hidden hover:border-[#B8923A] dark:hover:border-[#D9B253] hover:bg-[#F4F0E7] dark:hover:bg-[#112F27] active:scale-[0.98] transition-[transform,background-color,border-color] duration-220 ease-[cubic-bezier(0.22,1,0.36,1)] min-h-[48px]"
+                    className="mt-2 flex items-center justify-center gap-2 w-full px-3 py-2 rounded-lg border border-[#C9A44C]/65 dark:border-[#D9B253]/45 bg-[#FAF8F4] dark:bg-[#071713] text-[#06352C] dark:text-[#F5F1E8] text-xs font-semibold text-center leading-snug box-border overflow-hidden hover:border-[#B8923A] dark:hover:border-[#D9B253] hover:bg-[#F4F0E7] dark:hover:bg-[#112F27] active:scale-[0.98] transition-[transform,background-color,border-color] duration-220 ease-[cubic-bezier(0.22,1,0.36,1)]"
                   >
                     {msg.secondaryLink.kind === 'maps' ? (
                       <MapPin
-                        className="w-4 h-4 shrink-0 text-[#B8923A] dark:text-[#D9B253]"
+                        className="w-3.5 h-3.5 shrink-0 text-[#B8923A] dark:text-[#D9B253]"
                         aria-hidden="true"
                       />
                     ) : (
-                      <GoogleStarIcon className="w-4 h-4 shrink-0 text-[#B8923A] dark:text-[#D9B253]" />
+                      <GoogleStarIcon className="w-3.5 h-3.5 shrink-0 text-[#B8923A] dark:text-[#D9B253]" />
                     )}
                     <span>{msg.secondaryLink.label}</span>
                   </a>
@@ -175,9 +175,9 @@ export function FloatingAssistant() {
                     target="_blank"
                     rel="noopener noreferrer"
                     tabIndex={isOpen ? 0 : -1}
-                    className="mt-2.5 flex items-center justify-center gap-2.5 w-full px-5 py-3.5 rounded-xl bg-[#06352C] dark:bg-[#145943] border border-transparent dark:border-[#D9B253]/35 text-[#FAF8F4] text-xs font-semibold text-center leading-snug box-border overflow-hidden hover:bg-[#0B4A3E] dark:hover:bg-[#196E53] active:scale-[0.98] transition-[transform,background-color] duration-220 ease-[cubic-bezier(0.22,1,0.36,1)] min-h-[48px]"
+                    className="mt-2 flex items-center justify-center gap-2 w-full py-2 px-3 rounded-lg bg-[#06352C] dark:bg-[#145943] border border-transparent dark:border-[#D9B253]/35 text-[#FAF8F4] text-xs font-semibold text-center leading-snug box-border overflow-hidden hover:bg-[#0B4A3E] dark:hover:bg-[#196E53] active:scale-[0.98] transition-[transform,background-color] duration-220 ease-[cubic-bezier(0.22,1,0.36,1)]"
                   >
-                    <WhatsAppIcon className="w-4 h-4 shrink-0" />
+                    <WhatsAppIcon className="w-3.5 h-3.5 shrink-0" />
                     <span>{msg.whatsappLabel}</span>
                   </a>
                 )}
@@ -186,14 +186,14 @@ export function FloatingAssistant() {
           ))}
 
           {/* Quick-access clickable topic buttons (symmetrical 2x2 grid) */}
-          <div className="pt-1.5 grid grid-cols-2 gap-2 w-full">
+          <div className="pt-1 grid grid-cols-2 gap-1.5 w-full">
             {QUICK_CHIPS.map((chip) => (
               <button
                 key={chip}
                 type="button"
                 tabIndex={isOpen ? 0 : -1}
                 onClick={() => sendQuestion(chip)}
-                className="w-full min-h-[38px] px-2.5 py-2 rounded-xl flex items-center justify-center text-center text-[11px] sm:text-xs font-medium leading-none whitespace-nowrap overflow-hidden box-border border border-[#E8E2D5] dark:border-[#1D4238] bg-white dark:bg-[#0D241E] text-[#06352C] dark:text-[#F5F1E8] hover:border-[#C9A44C] dark:hover:border-[#D9B253]/55 hover:bg-[#F4F0E7]/70 dark:hover:bg-[#112F27] active:scale-[0.98] transition-[transform,border-color,background-color] duration-220 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                className="w-full min-h-[32px] px-2 py-1.5 rounded-lg flex items-center justify-center text-center text-[11px] font-medium leading-none whitespace-nowrap overflow-hidden box-border border border-[#E8E2D5] dark:border-[#1D4238] bg-white dark:bg-[#0D241E] text-[#06352C] dark:text-[#F5F1E8] hover:border-[#C9A44C] dark:hover:border-[#D9B253]/55 hover:bg-[#F4F0E7]/70 dark:hover:bg-[#112F27] active:scale-[0.98] transition-[transform,border-color,background-color] duration-220 ease-[cubic-bezier(0.22,1,0.36,1)]"
               >
                 {chip}
               </button>
@@ -203,10 +203,10 @@ export function FloatingAssistant() {
           <div ref={messagesEndRef} />
         </div>
 
-        {/* Input Form (strictly 16px font-size to prevent iOS Safari zoom) */}
+        {/* Input Form (16px on mobile to prevent iOS Safari zoom, 13px on desktop) */}
         <form
           onSubmit={handleSubmit}
-          className="p-3 bg-white dark:bg-[#0D241E] border-t border-[#E8E2D5] dark:border-[#1D4238] flex items-center gap-2 shrink-0"
+          className="px-3 py-2 bg-white dark:bg-[#0D241E] border-t border-[#E8E2D5] dark:border-[#1D4238] flex items-center gap-2 shrink-0"
         >
           <label htmlFor="assistant-input" className="sr-only">
             Escreva sua dúvida para a Ótica Super Styllo
@@ -220,15 +220,15 @@ export function FloatingAssistant() {
             onChange={(event) => setInputValue(event.target.value)}
             placeholder="Escreva sua dúvida..."
             autoComplete="off"
-            className="flex-1 min-w-0 h-11 px-3.5 rounded-xl border border-[#E8E2D5] dark:border-[#1D4238] bg-[#FAF8F4] dark:bg-[#071713] text-[16px] text-[#182420] dark:text-[#F5F1E8] placeholder:text-[#4B5B55]/75 dark:placeholder:text-[#B6C7C0]/70 focus:border-[#06352C] dark:focus:border-[#D9B253] focus:bg-white dark:focus:bg-[#071713] focus:outline-none transition-[border-color,background-color] duration-220 ease-[cubic-bezier(0.22,1,0.36,1)]"
+            className="flex-1 min-w-0 h-9 px-3 rounded-lg border border-[#E8E2D5] dark:border-[#1D4238] bg-[#FAF8F4] dark:bg-[#071713] text-[16px] sm:text-[13px] text-[#182420] dark:text-[#F5F1E8] placeholder:text-[#4B5B55]/75 dark:placeholder:text-[#B6C7C0]/70 focus:border-[#06352C] dark:focus:border-[#D9B253] focus:bg-white dark:focus:bg-[#071713] focus:outline-none transition-[border-color,background-color] duration-220 ease-[cubic-bezier(0.22,1,0.36,1)]"
           />
           <button
             type="submit"
             tabIndex={isOpen ? 0 : -1}
             aria-label="Enviar mensagem"
-            className="w-11 h-11 rounded-xl bg-[#06352C] dark:bg-[#145943] text-[#FAF8F4] flex items-center justify-center hover:bg-[#0B4A3E] dark:hover:bg-[#196E53] active:scale-[0.96] transition-[transform,background-color] duration-220 ease-[cubic-bezier(0.22,1,0.36,1)] shrink-0"
+            className="h-9 w-9 sm:h-9 sm:w-9 rounded-lg bg-[#06352C] dark:bg-[#145943] text-[#FAF8F4] flex items-center justify-center hover:bg-[#0B4A3E] dark:hover:bg-[#196E53] active:scale-[0.96] transition-[transform,background-color] duration-220 ease-[cubic-bezier(0.22,1,0.36,1)] shrink-0"
           >
-            <Send className="w-4 h-4" aria-hidden="true" />
+            <Send className="w-3.5 h-3.5" aria-hidden="true" />
           </button>
         </form>
       </section>
