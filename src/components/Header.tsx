@@ -78,7 +78,7 @@ export function Header() {
 
   return (
     <header
-      className={`fixed top-0 inset-x-0 z-50 bg-[#FAF8F4] border-b transition-[box-shadow,border-color] duration-200 ${
+      className={`fixed top-0 inset-x-0 z-50 safe-top-header bg-[#FAF8F4]/98 border-b transition-[box-shadow,border-color] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] ${
         scrolled
           ? 'border-[#E8E2D5] shadow-[0_6px_24px_-12px_rgba(6,53,44,0.14)]'
           : 'border-[#E8E2D5]/80 shadow-none'
@@ -96,11 +96,11 @@ export function Header() {
         />
       </div>
 
-      <div className="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 h-[70px] flex items-center justify-between gap-3 lg:gap-8 bg-[#FAF8F4]">
+      <div className="max-w-6xl mx-auto px-2.5 sm:px-6 lg:px-8 h-[70px] flex items-center justify-between gap-1.5 sm:gap-3 lg:gap-8">
         {/* Zone 1: Brand Emblem + Complete Name (never truncated) */}
         <a
           href="#inicio"
-          className="flex items-center gap-2 sm:gap-3 shrink-0 group focus-visible:rounded-lg"
+          className="flex items-center gap-2 sm:gap-3 shrink-0 group focus-visible:rounded-lg min-h-[44px]"
           aria-label="Ótica Super Styllo — Início"
         >
           <span className="w-9 h-9 sm:w-10 sm:h-10 rounded-full aspect-square bg-[#06352C] p-1 border border-[#C9A44C]/55 flex items-center justify-center shrink-0 overflow-hidden">
@@ -118,7 +118,7 @@ export function Header() {
             )}
           </span>
 
-          <span className="font-serif text-[1.15rem] sm:text-2xl font-semibold tracking-[-0.02em] text-[#06352C] leading-none whitespace-nowrap shrink-0">
+          <span className="font-serif text-[1.1rem] min-[390px]:text-[1.18rem] sm:text-2xl font-semibold tracking-[-0.02em] text-[#06352C] leading-none whitespace-nowrap shrink-0">
             {BRAND.name}
           </span>
         </a>
@@ -126,18 +126,22 @@ export function Header() {
         {/* Centered Live Status Badge in Header's free space */}
         <div className="flex-1 flex justify-center px-1 sm:px-2 shrink-0">
           <span
-            className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm sm:text-[15px] font-semibold leading-none border transition-[opacity,transform] duration-300 shadow-sm ${
+            className={`inline-flex items-center gap-2 rounded-full px-3 min-[390px]:px-4 py-1.5 min-[390px]:py-2 text-sm sm:text-[15px] font-semibold leading-none border transition-[opacity,transform,background-color,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] shadow-sm ${
               storeStatus.isOpen
                 ? 'bg-emerald-50 border-emerald-300 text-emerald-900'
                 : 'bg-red-50 border-red-300 text-red-900'
             }`}
           >
-            <span
-              className={`w-2.5 h-2.5 rounded-full ${
-                storeStatus.isOpen ? 'bg-emerald-600 animate-pulse' : 'bg-red-600'
-              }`}
-              aria-hidden="true"
-            />
+            <span className="relative flex items-center justify-center w-2.5 h-2.5 shrink-0" aria-hidden="true">
+              {storeStatus.isOpen && (
+                <span className="status-soft-pulse absolute inset-0 rounded-full bg-emerald-500" />
+              )}
+              <span
+                className={`relative w-2.5 h-2.5 rounded-full ${
+                  storeStatus.isOpen ? 'bg-emerald-600' : 'bg-red-600'
+                }`}
+              />
+            </span>
             <span>{storeStatus.isOpen ? 'Aberto' : 'Fechado'}</span>
           </span>
         </div>
@@ -151,7 +155,7 @@ export function Header() {
             <a
               key={item.href}
               href={item.href}
-              className="nav-editorial-link hover:text-[#06352C] transition-colors duration-150 whitespace-nowrap shrink-0 py-1"
+              className="nav-editorial-link hover:text-[#06352C] transition-colors duration-220 ease-[cubic-bezier(0.22,1,0.36,1)] whitespace-nowrap shrink-0 py-1"
             >
               {item.label}
             </a>
@@ -164,7 +168,7 @@ export function Header() {
             href={headerWhatsAppUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="hidden md:inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#06352C] border border-[#C9A44C]/30 text-[#FAF8F4] text-sm font-medium hover:bg-[#0B4A3E] active:scale-[0.98] transition-[transform,background-color,border-color] duration-150 whitespace-nowrap shrink-0 cta-shimmer min-h-[44px]"
+            className="hidden md:inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#06352C] border border-[#C9A44C]/30 text-[#FAF8F4] text-sm font-medium hover:bg-[#0B4A3E] active:scale-[0.98] transition-[transform,background-color,border-color] duration-220 ease-[cubic-bezier(0.22,1,0.36,1)] whitespace-nowrap shrink-0 cta-shimmer min-h-[44px]"
           >
             <WhatsAppIcon className="w-4 h-4 shrink-0 relative z-10" />
             <span className="relative z-10">WhatsApp</span>
@@ -176,7 +180,7 @@ export function Header() {
             aria-expanded={menuOpen}
             aria-controls="mobile-navigation"
             aria-label={menuOpen ? 'Fechar menu de navegação' : 'Abrir menu de navegação'}
-            className="md:hidden inline-flex items-center justify-center w-11 h-11 rounded-xl border border-[#E8E2D5] bg-white text-[#06352C] hover:border-[#C9A44C] active:scale-[0.97] transition-[transform,border-color,background-color] duration-150 shrink-0"
+            className="md:hidden inline-flex items-center justify-center w-11 h-11 rounded-xl border border-[#E8E2D5] bg-white text-[#06352C] hover:border-[#C9A44C] active:scale-[0.97] transition-[transform,border-color,background-color] duration-220 ease-[cubic-bezier(0.22,1,0.36,1)] shrink-0"
           >
             {menuOpen ? (
               <X className="w-5 h-5" aria-hidden="true" />
@@ -187,11 +191,11 @@ export function Header() {
         </div>
       </div>
 
-      {/* Smooth Accessible Mobile Drawer (opacity + translateY + scale, GPU-only) */}
+      {/* Smooth Accessible Mobile Drawer (opacity + translateY + scale, GPU-only, safe-area aware) */}
       <div
         id="mobile-navigation"
         aria-hidden={!menuOpen}
-        className={`md:hidden fixed top-[70px] inset-x-0 z-50 origin-top border-b border-[#E8E2D5] bg-[#FAF8F4] px-4 pt-3 pb-5 shadow-[0_14px_30px_-10px_rgba(6,53,44,0.12)] transition-[opacity,transform] duration-200 ${
+        className={`md:hidden fixed safe-top-drawer inset-x-0 z-50 origin-top border-b border-[#E8E2D5] bg-[#FAF8F4] px-4 pt-3 pb-5 shadow-[0_14px_30px_-10px_rgba(6,53,44,0.12)] transition-[opacity,transform] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           menuOpen
             ? 'opacity-100 translate-y-0 scale-100 pointer-events-auto'
             : 'opacity-0 -translate-y-2 scale-[0.98] pointer-events-none'
@@ -204,7 +208,7 @@ export function Header() {
               href={item.href}
               tabIndex={menuOpen ? 0 : -1}
               onClick={() => setMenuOpen(false)}
-              className="py-3.5 text-base font-medium text-[#182420] hover:text-[#06352C] flex items-center justify-between min-h-[48px] transition-colors duration-150"
+              className="py-3.5 text-base font-medium text-[#182420] hover:text-[#06352C] flex items-center justify-between min-h-[48px] transition-colors duration-220 ease-[cubic-bezier(0.22,1,0.36,1)]"
             >
               <span>{item.label}</span>
               <span aria-hidden="true" className="text-[#C9A44C] text-sm">
@@ -221,7 +225,7 @@ export function Header() {
             rel="noopener noreferrer"
             tabIndex={menuOpen ? 0 : -1}
             onClick={() => setMenuOpen(false)}
-            className="cta-shimmer flex items-center justify-center gap-2.5 w-full px-5 py-3.5 rounded-xl bg-[#06352C] border border-[#C9A44C]/35 text-[#FAF8F4] text-sm font-semibold text-center leading-snug box-border overflow-hidden hover:bg-[#0B4A3E] active:scale-[0.98] transition-[transform,background-color] duration-150 min-h-[48px]"
+            className="cta-shimmer flex items-center justify-center gap-2.5 w-full px-5 py-3.5 rounded-xl bg-[#06352C] border border-[#C9A44C]/35 text-[#FAF8F4] text-sm font-semibold text-center leading-snug box-border overflow-hidden hover:bg-[#0B4A3E] active:scale-[0.98] transition-[transform,background-color] duration-220 ease-[cubic-bezier(0.22,1,0.36,1)] min-h-[48px]"
           >
             <WhatsAppIcon className="w-5 h-5 shrink-0 relative z-10" />
             <span className="relative z-10">Agendar consulta no WhatsApp</span>

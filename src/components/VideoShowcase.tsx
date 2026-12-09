@@ -68,9 +68,11 @@ const PAUSE_AUTO_HIDE_MS = 2500;
 
 export function VideoShowcase() {
   const videoRefs = useRef<(HTMLVideoElement | null)[]>([]);
+  const frameRefs = useRef<(HTMLDivElement | null)[]>([]);
   const hideTimerRef = useRef<number | null>(null);
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const [showPauseButton, setShowPauseButton] = useState(false);
+  const [bufferingMap, setBufferingMap] = useState<Record<string, boolean>>({});
   const [mutedMap, setMutedMap] = useState<Record<string, boolean>>({});
   const [progressMap, setProgressMap] = useState<Record<string, number>>({});
   const [failedVideos, setFailedVideos] = useState<Record<string, boolean>>({});
@@ -99,6 +101,34 @@ export function VideoShowcase() {
     };
   }, []);
 
+  // Auto-pause any playing video when scrolled out of viewport (threshold 0.2)
+  useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined') return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) {
+            const idxAttr = entry.target.getAttribute('data-video-index');
+            if (idxAttr === null) continue;
+            const idx = Number(idxAttr);
+            const videoEl = videoRefs.current[idx];
+            if (videoEl && !videoEl.paused) {
+              videoEl.pause();
+            }
+          }
+        }
+      },
+      { threshold: 0.2 },
+    );
+
+    frameRefs.current.forEach((frameEl) => {
+      if (frameEl) observer.observe(frameEl);
+    });
+
+    return () => observer.disconnect();
+  }, []);
+
   const pauseOtherVideos = (keepIndex: number) => {
     videoRefs.current.forEach((videoEl, idx) => {
       if (idx !== keepIndex && videoEl && !videoEl.paused) {
@@ -115,6 +145,7 @@ export function VideoShowcase() {
       videoEl.pause();
       clearHideTimer();
       setShowPauseButton(false);
+      setBufferingMap((prev) => ({ ...prev, [videoId]: false }));
       setActiveIndex((current) => (current === index ? null : current));
       return;
     }
@@ -124,6 +155,10 @@ export function VideoShowcase() {
     if (videoEl.ended) {
       videoEl.currentTime = 0;
       setProgressMap((prev) => ({ ...prev, [videoId]: 0 }));
+    }
+
+    if (videoEl.readyState < 3) {
+      setBufferingMap((prev) => ({ ...prev, [videoId]: true }));
     }
 
     const playPromise = videoEl.play();
@@ -136,6 +171,7 @@ export function VideoShowcase() {
         .catch(() => {
           clearHideTimer();
           setShowPauseButton(false);
+          setBufferingMap((prev) => ({ ...prev, [videoId]: false }));
           setActiveIndex((current) => (current === index ? null : current));
         });
     } else {
@@ -159,7 +195,20 @@ export function VideoShowcase() {
     scheduleHidePause();
   };
 
-  const handleVideoPause = (index: number) => {
+  const handleVideoPlaying = (videoId: string) => {
+    setBufferingMap((prev) => (prev[videoId] ? { ...prev, [videoId]: false } : prev));
+  };
+
+  const handleVideoWaiting = (videoId: string) => {
+    setBufferingMap((prev) => ({ ...prev, [videoId]: true }));
+  };
+
+  const handleVideoCanPlay = (videoId: string) => {
+    setBufferingMap((prev) => (prev[videoId] ? { ...prev, [videoId]: false } : prev));
+  };
+
+  const handleVideoPause = (index: number, videoId: string) => {
+    setBufferingMap((prev) => (prev[videoId] ? { ...prev, [videoId]: false } : prev));
     setActiveIndex((current) => {
       if (current === index) {
         clearHideTimer();
@@ -173,6 +222,7 @@ export function VideoShowcase() {
   const handleVideoEnded = (index: number, videoId: string) => {
     clearHideTimer();
     setShowPauseButton(false);
+    setBufferingMap((prev) => ({ ...prev, [videoId]: false }));
     setActiveIndex((current) => (current === index ? null : current));
     setProgressMap((prev) => ({ ...prev, [videoId]: 0 }));
   };
@@ -198,6 +248,7 @@ export function VideoShowcase() {
   };
 
   const handleVideoError = (id: string) => {
+    setBufferingMap((prev) => ({ ...prev, [id]: false }));
     setFailedVideos((prev) => ({ ...prev, [id]: true }));
   };
 
@@ -232,6 +283,7 @@ export function VideoShowcase() {
           {SHOWCASE_VIDEOS.map((video, index) => {
             const isPlaying = activeIndex === index;
             const isPauseVisible = isPlaying && showPauseButton;
+            const isBuffering = Boolean(bufferingMap[video.id]);
             const isMuted = Boolean(mutedMap[video.id]);
             const progress = progressMap[video.id] ?? 0;
             const hasFailed = Boolean(failedVideos[video.id]);
@@ -239,14 +291,20 @@ export function VideoShowcase() {
             return (
               <Reveal key={video.id} delayMs={index * 45} className="h-full">
                 <article
-                  className={`h-full rounded-2xl border bg-white overflow-hidden flex flex-col shadow-[0_4px_20px_-4px_rgba(6,53,44,0.06)] hover:-translate-y-1 hover:shadow-[0_14px_30px_-10px_rgba(6,53,44,0.12)] transition-[transform,border-color,box-shadow] duration-200 ${
+                  className={`h-full rounded-2xl border bg-white overflow-hidden flex flex-col shadow-[0_4px_20px_-4px_rgba(6,53,44,0.06)] hover:-translate-y-1 hover:shadow-[0_14px_30px_-10px_rgba(6,53,44,0.12)] transition-[transform,border-color,box-shadow] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                     isPlaying
                       ? 'border-[#C9A44C]'
                       : 'border-[#E8E2D5] hover:border-[#C9A44C]/55'
                   }`}
                 >
                   {/* Vertical 9:16 Video Frame with Custom Mobile & iOS Inline Player */}
-                  <div className="relative aspect-[9/16] w-full bg-[#182420] overflow-hidden border-b border-[#E8E2D5] select-none shrink-0">
+                  <div
+                    ref={(el) => {
+                      frameRefs.current[index] = el;
+                    }}
+                    data-video-index={index}
+                    className="relative aspect-[9/16] w-full bg-[#182420] overflow-hidden border-b border-[#E8E2D5] select-none shrink-0"
+                  >
                     {!hasFailed ? (
                       <div
                         onClick={() => togglePlay(index, video.id)}
@@ -263,13 +321,17 @@ export function VideoShowcase() {
                           ref={(el) => {
                             videoRefs.current[index] = el;
                           }}
-                          src={video.src}
+                          src={`${video.src}#t=0.001`}
                           preload="metadata"
                           playsInline
+                          disablePictureInPicture
                           muted={isMuted}
                           {...IOS_INLINE_ATTRS}
                           onPlay={() => handleVideoPlay(index)}
-                          onPause={() => handleVideoPause(index)}
+                          onPlaying={() => handleVideoPlaying(video.id)}
+                          onWaiting={() => handleVideoWaiting(video.id)}
+                          onCanPlay={() => handleVideoCanPlay(video.id)}
+                          onPause={() => handleVideoPause(index, video.id)}
                           onEnded={() => handleVideoEnded(index, video.id)}
                           onTimeUpdate={() => handleTimeUpdate(index, video.id)}
                           onError={() => handleVideoError(video.id)}
@@ -278,6 +340,17 @@ export function VideoShowcase() {
                         >
                           Seu navegador não suporta reprodução de vídeo HTML5.
                         </video>
+
+                        {/* Discreet Buffering Spinner (4G/5G immediate feedback, GPU-only) */}
+                        {isBuffering && (
+                          <div
+                            role="status"
+                            aria-label="Carregando vídeo"
+                            className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-20 w-16 h-16 rounded-full bg-black/45 border border-white/25 flex items-center justify-center"
+                          >
+                            <span className="w-7 h-7 rounded-full border-2 border-white/25 border-t-[#E2A417] animate-video-spinner" />
+                          </div>
+                        )}
 
                         {/* Centered 64x64px Play (always visible when paused) / Pause (auto-hides after 2.5s) */}
                         <button
@@ -292,18 +365,20 @@ export function VideoShowcase() {
                             touchAction: 'manipulation',
                             WebkitTapHighlightColor: 'transparent',
                           }}
-                          className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10 w-16 h-16 rounded-full flex items-center justify-center active:scale-95 transition-opacity duration-300 ${
-                            !isPlaying
-                              ? 'bg-[#06352C]/80 border border-[#E2A417]/70 text-white shadow-lg opacity-100 pointer-events-auto'
-                              : isPauseVisible
-                                ? 'bg-black/35 border border-white/30 text-white opacity-75 hover:opacity-100 pointer-events-auto'
-                                : 'bg-black/35 border border-white/30 text-white opacity-0 pointer-events-none'
+                          className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10 w-16 h-16 rounded-full flex items-center justify-center active:scale-95 transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                            isBuffering
+                              ? 'opacity-0 pointer-events-none'
+                              : !isPlaying
+                                ? 'bg-[#06352C]/80 border border-[#E2A417]/70 text-white shadow-lg opacity-100 pointer-events-auto'
+                                : isPauseVisible
+                                  ? 'bg-black/40 border border-white/30 text-white opacity-80 hover:opacity-100 pointer-events-auto'
+                                  : 'bg-black/40 border border-white/30 text-white opacity-0 pointer-events-none'
                           }`}
                         >
                           {isPlaying ? <PauseIcon /> : <PlayIcon />}
                         </button>
 
-                        {/* Top-Right 44x44px Discreet Audio Mute / Unmute Button */}
+                        {/* Top-Right 44x44px Discreet Audio Mute / Unmute Button (zero backdrop-filter) */}
                         <button
                           type="button"
                           onClick={(event) => {
@@ -316,7 +391,7 @@ export function VideoShowcase() {
                             touchAction: 'manipulation',
                             WebkitTapHighlightColor: 'transparent',
                           }}
-                          className="absolute top-3 right-3 z-10 w-11 h-11 rounded-full bg-black/40 border border-white/25 text-white flex items-center justify-center active:scale-95 transition-[transform,opacity] duration-150 opacity-85 hover:opacity-100"
+                          className="absolute top-3 right-3 z-10 w-11 h-11 rounded-full bg-black/40 border border-white/25 text-white flex items-center justify-center active:scale-95 transition-[transform,opacity] duration-220 ease-[cubic-bezier(0.22,1,0.36,1)] opacity-85 hover:opacity-100"
                         >
                           {isMuted ? <VolumeOffIcon /> : <VolumeOnIcon />}
                         </button>
@@ -367,7 +442,7 @@ export function VideoShowcase() {
                         href={buildWhatsAppUrl(video.whatsappMessage)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="cta-shimmer flex items-center justify-center gap-2.5 w-full px-5 py-3.5 rounded-xl bg-[#06352C] border border-[#C9A44C]/35 text-[#FAF8F4] text-sm font-semibold text-center leading-snug box-border overflow-hidden hover:bg-[#0B4A3E] active:scale-[0.98] transition-[transform,background-color] duration-150 min-h-[48px]"
+                        className="cta-shimmer flex items-center justify-center gap-2.5 w-full px-5 py-3.5 rounded-xl bg-[#06352C] border border-[#C9A44C]/35 text-[#FAF8F4] text-sm font-semibold text-center leading-snug box-border overflow-hidden hover:bg-[#0B4A3E] active:scale-[0.98] transition-[transform,background-color] duration-220 ease-[cubic-bezier(0.22,1,0.36,1)] min-h-[48px]"
                       >
                         <WhatsAppIcon className="w-4 h-4 shrink-0 relative z-10" />
                         <span className="relative z-10">{video.ctaLabel}</span>

@@ -12,12 +12,14 @@
   --color-border-sand: #E8E2D5;
   --color-ink-primary: #182420;
   --color-ink-secondary: #4B5B55;
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
     overflow-x: clip;
+    -webkit-overflow-scrolling: touch;
     background-color: #FAF8F4;
     color: #182420;
   }
@@ -29,6 +31,7 @@
     background-color: #FAF8F4;
     color: #182420;
     -webkit-tap-highlight-color: transparent;
+    -webkit-overflow-scrolling: touch;
     touch-action: manipulation;
   }
 
@@ -43,8 +46,10 @@
   }
 
   a,
-  button {
+  button,
+  video {
     touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
   }
 
   :focus-visible {
@@ -69,7 +74,7 @@
   will-change: transform;
 }
 
-/* GPU-only soft pulse ring every 4s exclusively on official floating WhatsApp CTA */
+/* GPU-only soft pulse ring every 4s on official floating WhatsApp CTA */
 @keyframes whatsappSoftPulse {
   0% {
     transform: scale(1);
@@ -88,6 +93,39 @@
 .whatsapp-pulse-ring {
   animation: whatsappSoftPulse 4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
   will-change: transform, opacity;
+}
+
+/* GPU-only soft pulse ring for live "Aberto" status dot (3.5s) */
+@keyframes statusSoftPulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  45% {
+    transform: scale(2.15);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(2.15);
+    opacity: 0;
+  }
+}
+
+.status-soft-pulse {
+  animation: statusSoftPulse 3.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  will-change: transform, opacity;
+}
+
+/* GPU-only discreet spinner for video buffering on 4G/5G */
+@keyframes videoSpinner {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-video-spinner {
+  animation: videoSpinner 0.8s linear infinite;
+  will-change: transform;
 }
 
 /* Subtle diagonal gold shimmer on primary CTA hover (compositor only) */
@@ -118,12 +156,12 @@
   transform: translate3d(115%, 0, 0);
 }
 
-/* Editorial stagger scroll reveal via IntersectionObserver (GPU only) */
+/* Editorial stagger scroll reveal via IntersectionObserver (GPU only, 500ms unified curve) */
 .reveal-item {
   opacity: 0;
   transform: translate3d(0, 14px, 0);
   transition-property: opacity, transform;
-  transition-duration: 0.55s;
+  transition-duration: 0.5s;
   transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -155,7 +193,31 @@
   transform: scaleX(1);
 }
 
-/* Safe area helpers */
+/* iPhone Safari & Android Safe Area helpers */
+.safe-top-header {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.safe-top-drawer {
+  top: calc(70px + env(safe-area-inset-top, 0px));
+}
+
+.safe-hero-top {
+  padding-top: calc(96px + env(safe-area-inset-top, 0px));
+}
+
+@media (min-width: 640px) {
+  .safe-hero-top {
+    padding-top: calc(116px + env(safe-area-inset-top, 0px));
+  }
+}
+
+@media (min-width: 1024px) {
+  .safe-hero-top {
+    padding-top: calc(134px + env(safe-area-inset-top, 0px));
+  }
+}
+
 .safe-bottom-stack {
   bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
 }
@@ -170,7 +232,9 @@
   }
 
   .animate-emblem-breathe,
-  .whatsapp-pulse-ring {
+  .whatsapp-pulse-ring,
+  .status-soft-pulse,
+  .animate-video-spinner {
     animation: none;
   }
 

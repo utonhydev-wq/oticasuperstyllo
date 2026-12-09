@@ -38,20 +38,24 @@ export function LocationSection() {
               </h2>
 
               {/* Live Store Status Badge */}
-              <div className="mt-4 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border text-xs font-medium">
-                <span
-                  className={`w-2 h-2 rounded-full ${
-                    storeStatus.isOpen
-                      ? 'bg-emerald-600 animate-pulse'
-                      : 'bg-rose-600'
-                  }`}
-                  aria-hidden="true"
-                />
-                <span
-                  className={
-                    storeStatus.isOpen ? 'text-emerald-900 font-semibold' : 'text-rose-900 font-semibold'
-                  }
-                >
+              <div
+                className={`mt-4 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border text-xs font-medium max-w-full ${
+                  storeStatus.isOpen
+                    ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                    : 'bg-red-50 border-red-200 text-red-900'
+                }`}
+              >
+                <span className="relative flex items-center justify-center w-2 h-2 shrink-0" aria-hidden="true">
+                  {storeStatus.isOpen && (
+                    <span className="status-soft-pulse absolute inset-0 rounded-full bg-emerald-500" />
+                  )}
+                  <span
+                    className={`relative w-2 h-2 rounded-full ${
+                      storeStatus.isOpen ? 'bg-emerald-600' : 'bg-red-600'
+                    }`}
+                  />
+                </span>
+                <span className="font-semibold leading-snug">
                   {storeStatus.statusLabel} • {storeStatus.detailLabel}
                 </span>
               </div>

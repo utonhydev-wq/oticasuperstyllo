@@ -22,7 +22,7 @@ export function Hero() {
   return (
     <section
       id="inicio"
-      className="relative pt-[100px] sm:pt-[118px] lg:pt-[134px] pb-16 sm:pb-22 lg:pb-26 overflow-hidden"
+      className="relative safe-hero-top pb-16 sm:pb-22 lg:pb-26 overflow-hidden"
     >
       {/* Subtle architectural vertical hairline accent on desktop */}
       <div
@@ -49,7 +49,7 @@ export function Hero() {
                 href={heroWhatsAppUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="cta-shimmer flex items-center justify-center gap-2.5 w-full sm:w-auto px-6 py-3.5 rounded-xl bg-[#06352C] border border-[#C9A44C]/35 text-[#FAF8F4] text-[0.95rem] font-semibold text-center leading-snug box-border overflow-hidden hover:bg-[#0B4A3E] active:scale-[0.98] transition-[transform,background-color,box-shadow] duration-150 shadow-[0_8px_20px_-8px_rgba(6,53,44,0.35)] min-h-[48px]"
+                className="cta-shimmer flex items-center justify-center gap-2.5 w-full sm:w-auto px-6 py-3.5 rounded-xl bg-[#06352C] border border-[#C9A44C]/35 text-[#FAF8F4] text-[0.95rem] font-semibold text-center leading-snug box-border overflow-hidden hover:bg-[#0B4A3E] active:scale-[0.98] transition-[transform,background-color,box-shadow] duration-220 ease-[cubic-bezier(0.22,1,0.36,1)] shadow-[0_8px_20px_-8px_rgba(6,53,44,0.35)] min-h-[48px]"
               >
                 <WhatsAppIcon className="w-5 h-5 shrink-0 relative z-10" />
                 <span className="relative z-10">Agendar consulta no WhatsApp</span>
@@ -57,7 +57,7 @@ export function Hero() {
 
               <a
                 href="#vitrine"
-                className="flex items-center justify-center gap-2.5 w-full sm:w-auto px-6 py-3.5 rounded-xl border border-[#06352C]/25 bg-white text-[#06352C] text-[0.95rem] font-semibold text-center leading-snug box-border overflow-hidden hover:bg-[#06352C]/[0.04] hover:border-[#C9A44C]/70 active:scale-[0.98] transition-[transform,background-color,border-color] duration-150 min-h-[48px]"
+                className="flex items-center justify-center gap-2.5 w-full sm:w-auto px-6 py-3.5 rounded-xl border border-[#06352C]/25 bg-white text-[#06352C] text-[0.95rem] font-semibold text-center leading-snug box-border overflow-hidden hover:bg-[#06352C]/[0.04] hover:border-[#C9A44C]/70 active:scale-[0.98] transition-[transform,background-color,border-color] duration-220 ease-[cubic-bezier(0.22,1,0.36,1)] min-h-[48px]"
               >
                 <span>Ver armações em vídeo</span>
                 <ArrowDown className="w-4 h-4 shrink-0 text-[#B8923A]" aria-hidden="true" />
@@ -65,24 +65,28 @@ export function Hero() {
             </div>
 
             {/* Quiet unboxed institutional metadata line with live store status badge */}
-            <div className="mt-8 pt-6 border-t border-[#E8E2D5] flex flex-wrap items-center gap-x-3 gap-y-2 text-[0.84rem] text-[#4B5B55]">
+            <div className="mt-8 pt-6 border-t border-[#E8E2D5] flex flex-wrap items-center gap-x-2.5 gap-y-2 text-[0.84rem] text-[#4B5B55]">
               <span className="font-medium text-[#182420]">Cavaleiro, Jaboatão – PE</span>
 
               {/* Live Store Status Pill Badge right beside location */}
               <span
-                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium leading-none border ${
+                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium leading-none border max-w-full ${
                   storeStatus.isOpen
                     ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
-                    : 'bg-rose-50 border-rose-200 text-rose-800'
+                    : 'bg-red-50 border-red-200 text-red-800'
                 }`}
               >
-                <span
-                  className={`w-2 h-2 rounded-full ${
-                    storeStatus.isOpen ? 'bg-emerald-600 animate-pulse' : 'bg-rose-600'
-                  }`}
-                  aria-hidden="true"
-                />
-                <span>
+                <span className="relative flex items-center justify-center w-2 h-2 shrink-0" aria-hidden="true">
+                  {storeStatus.isOpen && (
+                    <span className="status-soft-pulse absolute inset-0 rounded-full bg-emerald-500" />
+                  )}
+                  <span
+                    className={`relative w-2 h-2 rounded-full ${
+                      storeStatus.isOpen ? 'bg-emerald-600' : 'bg-red-600'
+                    }`}
+                  />
+                </span>
+                <span className="leading-snug">
                   {storeStatus.isOpen ? 'Aberto agora' : 'Fechado agora'} • {storeStatus.detailLabel}
                 </span>
               </span>
