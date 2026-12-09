@@ -256,24 +256,24 @@ export function VideoShowcase() {
     <section
       id="vitrine"
       aria-labelledby="vitrine-titulo"
-      className="py-16 sm:py-22 lg:py-26 bg-[#F4F0E7]/75 border-y border-[#E8E2D5]"
+      className="py-16 sm:py-22 lg:py-26 bg-[#F4F0E7]/75 dark:bg-[#091D18] border-y border-[#E8E2D5] dark:border-[#1D4238]"
     >
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <Reveal className="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
           <div className="max-w-[58ch]">
             <h2
               id="vitrine-titulo"
-              className="font-serif text-[clamp(2rem,3.6vw,3.05rem)] font-semibold leading-[1.08] tracking-[-0.02em] text-[#06352C]"
+              className="font-serif text-[clamp(2rem,3.6vw,3.05rem)] font-semibold leading-[1.08] tracking-[-0.02em] text-[#06352C] dark:text-[#F5F1E8]"
             >
               Vitrine real em vídeo
             </h2>
-            <p className="mt-3.5 text-[0.98rem] sm:text-[1.05rem] leading-relaxed text-[#4B5B55]">
+            <p className="mt-3.5 text-[0.98rem] sm:text-[1.05rem] leading-relaxed text-[#4B5B55] dark:text-[#B6C7C0]">
               Conheça de perto o acabamento, as cores e a leveza das nossas armações na loja em
               Cavaleiro.
             </p>
           </div>
 
-          <p className="text-xs sm:text-sm text-[#4B5B55] md:text-right">
+          <p className="text-xs sm:text-sm text-[#4B5B55] dark:text-[#B6C7C0] md:text-right">
             Toque em qualquer vídeo para assistir · Somente um reproduz por vez
           </p>
         </Reveal>
@@ -291,10 +291,10 @@ export function VideoShowcase() {
             return (
               <Reveal key={video.id} delayMs={index * 45} className="h-full">
                 <article
-                  className={`h-full rounded-2xl border bg-white overflow-hidden flex flex-col shadow-[0_4px_20px_-4px_rgba(6,53,44,0.06)] hover:-translate-y-1 hover:shadow-[0_14px_30px_-10px_rgba(6,53,44,0.12)] transition-[transform,border-color,box-shadow] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  className={`h-full rounded-2xl border bg-white dark:bg-[#0D241E] overflow-hidden flex flex-col shadow-[0_4px_20px_-4px_rgba(6,53,44,0.06)] dark:shadow-[0_10px_30px_-8px_rgba(0,0,0,0.45)] hover:-translate-y-1 hover:shadow-[0_14px_30px_-10px_rgba(6,53,44,0.12)] dark:hover:shadow-[0_18px_36px_-10px_rgba(0,0,0,0.6)] transition-[transform,border-color,box-shadow,background-color] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                     isPlaying
-                      ? 'border-[#C9A44C]'
-                      : 'border-[#E8E2D5] hover:border-[#C9A44C]/55'
+                      ? 'border-[#C9A44C] dark:border-[#D9B253]'
+                      : 'border-[#E8E2D5] dark:border-[#1D4238] hover:border-[#C9A44C]/55 dark:hover:border-[#D9B253]/45'
                   }`}
                 >
                   {/* Vertical 9:16 Video Frame with Custom Mobile & iOS Inline Player */}
@@ -303,7 +303,7 @@ export function VideoShowcase() {
                       frameRefs.current[index] = el;
                     }}
                     data-video-index={index}
-                    className="relative aspect-[9/16] w-full bg-[#182420] overflow-hidden border-b border-[#E8E2D5] select-none shrink-0"
+                    className="relative aspect-[9/16] w-full bg-[#182420] dark:bg-[#071713] overflow-hidden border-b border-[#E8E2D5] dark:border-[#1D4238] select-none shrink-0"
                   >
                     {!hasFailed ? (
                       <div
@@ -408,16 +408,16 @@ export function VideoShowcase() {
                         </div>
                       </div>
                     ) : (
-                      <div className="w-full h-full bg-[#FAF8F4] p-6 flex flex-col items-center justify-center text-center relative overflow-hidden">
+                      <div className="w-full h-full bg-[#FAF8F4] dark:bg-[#0D241E] p-6 flex flex-col items-center justify-center text-center relative overflow-hidden">
                         <div
                           aria-hidden="true"
-                          className="pointer-events-none absolute inset-4 rounded-xl border border-[#E8E2D5]"
+                          className="pointer-events-none absolute inset-4 rounded-xl border border-[#E8E2D5] dark:border-[#1D4238]"
                         />
                         <VideoFallbackArt className="w-24 h-14 mb-4" />
-                        <p className="font-serif text-xl font-semibold text-[#06352C]">
+                        <p className="font-serif text-xl font-semibold text-[#06352C] dark:text-[#F5F1E8]">
                           {video.title}
                         </p>
-                        <p className="mt-2 text-xs leading-relaxed text-[#4B5B55] max-w-[24ch]">
+                        <p className="mt-2 text-xs leading-relaxed text-[#4B5B55] dark:text-[#B6C7C0] max-w-[24ch]">
                           Vídeo demonstrativo indisponível no momento. Solicite fotos e vídeos reais
                           deste modelo pelo nosso WhatsApp.
                         </p>
@@ -428,21 +428,23 @@ export function VideoShowcase() {
                   {/* Editorial Caption & Conversion CTA */}
                   <div className="p-5 sm:p-6 flex flex-col flex-1 justify-between">
                     <div>
-                      <p className="text-xs font-medium text-[#B8923A]">{video.frameDetail}</p>
-                      <h3 className="mt-1.5 font-serif text-[1.45rem] font-semibold leading-[1.15] tracking-[-0.02em] text-[#06352C]">
+                      <p className="text-xs font-medium text-[#B8923A] dark:text-[#D9B253]">
+                        {video.frameDetail}
+                      </p>
+                      <h3 className="mt-1.5 font-serif text-[1.45rem] font-semibold leading-[1.15] tracking-[-0.02em] text-[#06352C] dark:text-[#F5F1E8]">
                         {video.title}
                       </h3>
-                      <p className="mt-2.5 text-[0.9rem] leading-relaxed text-[#4B5B55]">
+                      <p className="mt-2.5 text-[0.9rem] leading-relaxed text-[#4B5B55] dark:text-[#B6C7C0]">
                         {video.description}
                       </p>
                     </div>
 
-                    <div className="mt-5 pt-4 border-t border-[#E8E2D5]/80">
+                    <div className="mt-5 pt-4 border-t border-[#E8E2D5]/80 dark:border-[#1D4238]">
                       <a
                         href={buildWhatsAppUrl(video.whatsappMessage)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="cta-shimmer flex items-center justify-center gap-2.5 w-full px-5 py-3.5 rounded-xl bg-[#06352C] border border-[#C9A44C]/35 text-[#FAF8F4] text-sm font-semibold text-center leading-snug box-border overflow-hidden hover:bg-[#0B4A3E] active:scale-[0.98] transition-[transform,background-color] duration-220 ease-[cubic-bezier(0.22,1,0.36,1)] min-h-[48px]"
+                        className="cta-shimmer flex items-center justify-center gap-2.5 w-full px-5 py-3.5 rounded-xl bg-[#06352C] dark:bg-[#145943] border border-[#C9A44C]/35 dark:border-[#D9B253]/40 text-[#FAF8F4] text-sm font-semibold text-center leading-snug box-border overflow-hidden hover:bg-[#0B4A3E] dark:hover:bg-[#196E53] active:scale-[0.98] transition-[transform,background-color] duration-220 ease-[cubic-bezier(0.22,1,0.36,1)] min-h-[48px]"
                       >
                         <WhatsAppIcon className="w-4 h-4 shrink-0 relative z-10" />
                         <span className="relative z-10">{video.ctaLabel}</span>

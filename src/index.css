@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
@@ -24,6 +25,11 @@
     color: #182420;
   }
 
+  html.dark {
+    background-color: #071713;
+    color: #F5F1E8;
+  }
+
   body {
     overflow-x: clip;
     min-height: 100dvh;
@@ -33,6 +39,11 @@
     -webkit-tap-highlight-color: transparent;
     -webkit-overflow-scrolling: touch;
     touch-action: manipulation;
+  }
+
+  html.dark body {
+    background-color: #071713;
+    color: #F5F1E8;
   }
 
   h1,

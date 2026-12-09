@@ -72,6 +72,43 @@ export function GoogleStarIcon({ className = 'w-5 h-5', ...props }: SVGProps<SVG
   );
 }
 
+export function MoonIcon({ className = 'w-5 h-5', ...props }: SVGProps<SVGSVGElement>) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={className}
+      {...props}
+    >
+      <path d="M20.4 14.8A8.5 8.5 0 1 1 9.2 3.6a6.8 6.8 0 0 0 11.2 11.2Z" />
+    </svg>
+  );
+}
+
+export function SunIcon({ className = 'w-5 h-5', ...props }: SVGProps<SVGSVGElement>) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={className}
+      {...props}
+    >
+      <circle cx="12" cy="12" r="4.2" />
+      <path d="M12 2.75v2.1M12 19.15v2.1M4.75 12h-2.1M21.35 12h-2.1M6.4 6.4 4.9 4.9M19.1 19.1l-1.5-1.5M17.6 6.4l1.5-1.5M4.9 19.1l1.5-1.5" />
+    </svg>
+  );
+}
+
 export function OpticalBlueprintArt({ className = '' }: { className?: string }) {
   return (
     <svg
@@ -81,26 +118,46 @@ export function OpticalBlueprintArt({ className = '' }: { className?: string }) 
       className={className}
     >
       {/* Subtle concentric optical calibration rings */}
-      <circle cx="210" cy="196" r="172" stroke="#B8923A" strokeOpacity="0.22" strokeWidth="1" />
+      <circle
+        cx="210"
+        cy="196"
+        r="172"
+        className="stroke-[#B8923A] dark:stroke-[#D9B253]"
+        strokeOpacity="0.24"
+        strokeWidth="1"
+      />
       <circle
         cx="210"
         cy="196"
         r="142"
-        stroke="#0F3D2E"
-        strokeOpacity="0.14"
+        className="stroke-[#06352C] dark:stroke-[#B6C7C0]"
+        strokeOpacity="0.16"
         strokeWidth="1"
         strokeDasharray="3 6"
       />
-      <circle cx="210" cy="196" r="108" stroke="#B8923A" strokeOpacity="0.28" strokeWidth="1" />
+      <circle
+        cx="210"
+        cy="196"
+        r="108"
+        className="stroke-[#B8923A] dark:stroke-[#D9B253]"
+        strokeOpacity="0.3"
+        strokeWidth="1"
+      />
 
       {/* Precision crosshair axes */}
-      <line x1="210" y1="14" x2="210" y2="56" stroke="#B8923A" strokeOpacity="0.45" strokeWidth="1" />
-      <line x1="210" y1="336" x2="210" y2="378" stroke="#B8923A" strokeOpacity="0.45" strokeWidth="1" />
-      <line x1="28" y1="196" x2="70" y2="196" stroke="#B8923A" strokeOpacity="0.45" strokeWidth="1" />
-      <line x1="350" y1="196" x2="392" y2="196" stroke="#B8923A" strokeOpacity="0.45" strokeWidth="1" />
+      <line x1="210" y1="14" x2="210" y2="56" className="stroke-[#B8923A] dark:stroke-[#D9B253]" strokeOpacity="0.45" strokeWidth="1" />
+      <line x1="210" y1="336" x2="210" y2="378" className="stroke-[#B8923A] dark:stroke-[#D9B253]" strokeOpacity="0.45" strokeWidth="1" />
+      <line x1="28" y1="196" x2="70" y2="196" className="stroke-[#B8923A] dark:stroke-[#D9B253]" strokeOpacity="0.45" strokeWidth="1" />
+      <line x1="350" y1="196" x2="392" y2="196" className="stroke-[#B8923A] dark:stroke-[#D9B253]" strokeOpacity="0.45" strokeWidth="1" />
 
       {/* Minimalist editorial eyeglasses line-art below emblem */}
-      <g stroke="#0F3D2E" strokeOpacity="0.34" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round">
+      <g
+        className="stroke-[#06352C] dark:stroke-[#D9B253]"
+        strokeOpacity="0.34"
+        strokeWidth="1.25"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
         <path d="M88 332 C88 314, 108 304, 134 304 C160 304, 178 314, 178 332 C178 352, 160 364, 134 364 C108 364, 88 352, 88 332 Z" />
         <path d="M242 332 C242 314, 260 304, 286 304 C312 304, 332 314, 332 332 C332 352, 312 364, 286 364 C260 364, 242 352, 242 332 Z" />
         <path d="M178 326 C188 318, 232 318, 242 326" />
@@ -127,7 +184,7 @@ export function ServiceLineArt({
           width="28"
           height="24"
           rx="9"
-          stroke="#0F3D2E"
+          className="stroke-[#06352C] dark:stroke-[#B6C7C0]"
           strokeWidth="1.4"
         />
         <rect
@@ -136,13 +193,13 @@ export function ServiceLineArt({
           width="28"
           height="24"
           rx="9"
-          stroke="#0F3D2E"
+          className="stroke-[#06352C] dark:stroke-[#B6C7C0]"
           strokeWidth="1.4"
         />
-        <path d="M36 20C39 17.5 49 17.5 52 20" stroke="#B8923A" strokeWidth="1.4" strokeLinecap="round" />
-        <path d="M8 18H2M80 18H86" stroke="#0F3D2E" strokeWidth="1.4" strokeLinecap="round" />
-        <path d="M15 16L21 16" stroke="#B8923A" strokeWidth="1.1" strokeLinecap="round" strokeOpacity="0.8" />
-        <path d="M59 16L65 16" stroke="#B8923A" strokeWidth="1.1" strokeLinecap="round" strokeOpacity="0.8" />
+        <path d="M36 20C39 17.5 49 17.5 52 20" className="stroke-[#B8923A] dark:stroke-[#D9B253]" strokeWidth="1.4" strokeLinecap="round" />
+        <path d="M8 18H2M80 18H86" className="stroke-[#06352C] dark:stroke-[#B6C7C0]" strokeWidth="1.4" strokeLinecap="round" />
+        <path d="M15 16L21 16" className="stroke-[#B8923A] dark:stroke-[#D9B253]" strokeWidth="1.1" strokeLinecap="round" strokeOpacity="0.85" />
+        <path d="M59 16L65 16" className="stroke-[#B8923A] dark:stroke-[#D9B253]" strokeWidth="1.1" strokeLinecap="round" strokeOpacity="0.85" />
       </svg>
     );
   }
@@ -152,21 +209,17 @@ export function ServiceLineArt({
       <svg viewBox="0 0 88 44" fill="none" aria-hidden="true" className={className}>
         <path
           d="M7 13H37V23C37 29.6 31.6 35 25 35H19C12.4 35 7 29.6 7 23V13Z"
-          stroke="#0F3D2E"
+          className="stroke-[#06352C] dark:stroke-[#B6C7C0] fill-[#06352C]/[0.06] dark:fill-[#B6C7C0]/[0.08]"
           strokeWidth="1.4"
-          fill="#0F3D2E"
-          fillOpacity="0.06"
         />
         <path
           d="M51 13H81V23C81 29.6 75.6 35 69 35H63C56.4 35 51 29.6 51 23V13Z"
-          stroke="#0F3D2E"
+          className="stroke-[#06352C] dark:stroke-[#B6C7C0] fill-[#06352C]/[0.06] dark:fill-[#B6C7C0]/[0.08]"
           strokeWidth="1.4"
-          fill="#0F3D2E"
-          fillOpacity="0.06"
         />
-        <path d="M37 16H51" stroke="#B8923A" strokeWidth="1.5" strokeLinecap="round" />
-        <path d="M7 14H2M81 14H86" stroke="#0F3D2E" strokeWidth="1.4" strokeLinecap="round" />
-        <path d="M14 27L28 17M58 27L72 17" stroke="#B8923A" strokeWidth="1.1" strokeLinecap="round" />
+        <path d="M37 16H51" className="stroke-[#B8923A] dark:stroke-[#D9B253]" strokeWidth="1.5" strokeLinecap="round" />
+        <path d="M7 14H2M81 14H86" className="stroke-[#06352C] dark:stroke-[#B6C7C0]" strokeWidth="1.4" strokeLinecap="round" />
+        <path d="M14 27L28 17M58 27L72 17" className="stroke-[#B8923A] dark:stroke-[#D9B253]" strokeWidth="1.1" strokeLinecap="round" />
       </svg>
     );
   }
@@ -174,10 +227,10 @@ export function ServiceLineArt({
   if (type === 'contacts') {
     return (
       <svg viewBox="0 0 88 44" fill="none" aria-hidden="true" className={className}>
-        <circle cx="30" cy="22" r="13" stroke="#0F3D2E" strokeWidth="1.4" />
-        <path d="M23 22A7 7 0 0 1 30 15" stroke="#B8923A" strokeWidth="1.4" strokeLinecap="round" />
-        <circle cx="58" cy="22" r="13" stroke="#0F3D2E" strokeWidth="1.4" strokeDasharray="2.5 3.5" />
-        <circle cx="58" cy="22" r="5" stroke="#B8923A" strokeWidth="1.3" />
+        <circle cx="30" cy="22" r="13" className="stroke-[#06352C] dark:stroke-[#B6C7C0]" strokeWidth="1.4" />
+        <path d="M23 22A7 7 0 0 1 30 15" className="stroke-[#B8923A] dark:stroke-[#D9B253]" strokeWidth="1.4" strokeLinecap="round" />
+        <circle cx="58" cy="22" r="13" className="stroke-[#06352C] dark:stroke-[#B6C7C0]" strokeWidth="1.4" strokeDasharray="2.5 3.5" />
+        <circle cx="58" cy="22" r="5" className="stroke-[#B8923A] dark:stroke-[#D9B253]" strokeWidth="1.3" />
       </svg>
     );
   }
@@ -186,12 +239,12 @@ export function ServiceLineArt({
     <svg viewBox="0 0 88 44" fill="none" aria-hidden="true" className={className}>
       <path
         d="M12 22C20 11 32 7 44 7C56 7 68 11 76 22C68 33 56 37 44 37C32 37 20 33 12 22Z"
-        stroke="#0F3D2E"
+        className="stroke-[#06352C] dark:stroke-[#B6C7C0]"
         strokeWidth="1.4"
       />
-      <circle cx="44" cy="22" r="8.5" stroke="#B8923A" strokeWidth="1.4" />
-      <circle cx="44" cy="22" r="3" fill="#0F3D2E" />
-      <path d="M44 2V5M44 39V42M4 22H8M80 22H84" stroke="#B8923A" strokeWidth="1.2" strokeLinecap="round" />
+      <circle cx="44" cy="22" r="8.5" className="stroke-[#B8923A] dark:stroke-[#D9B253]" strokeWidth="1.4" />
+      <circle cx="44" cy="22" r="3" className="fill-[#06352C] dark:fill-[#D9B253]" />
+      <path d="M44 2V5M44 39V42M4 22H8M80 22H84" className="stroke-[#B8923A] dark:stroke-[#D9B253]" strokeWidth="1.2" strokeLinecap="round" />
     </svg>
   );
 }
@@ -201,16 +254,16 @@ export function VideoFallbackArt({ className = 'w-24 h-14' }: { className?: stri
     <svg viewBox="0 0 120 60" fill="none" aria-hidden="true" className={className}>
       <path
         d="M12 30 C12 18, 26 12, 40 12 C52 12, 56 20, 56 30 C56 42, 46 48, 34 48 C20 48, 12 41, 12 30 Z"
-        stroke="#0F3D2E"
+        className="stroke-[#06352C] dark:stroke-[#B6C7C0]"
         strokeWidth="1.5"
       />
       <path
         d="M64 30 C64 20, 68 12, 80 12 C94 12, 108 18, 108 30 C108 41, 100 48, 86 48 C74 48, 64 42, 64 30 Z"
-        stroke="#0F3D2E"
+        className="stroke-[#06352C] dark:stroke-[#B6C7C0]"
         strokeWidth="1.5"
       />
-      <path d="M56 26 C58 23, 62 23, 64 26" stroke="#B8923A" strokeWidth="1.6" strokeLinecap="round" />
-      <path d="M12 25 L4 23 M108 25 L116 23" stroke="#B8923A" strokeWidth="1.4" strokeLinecap="round" />
+      <path d="M56 26 C58 23, 62 23, 64 26" className="stroke-[#B8923A] dark:stroke-[#D9B253]" strokeWidth="1.6" strokeLinecap="round" />
+      <path d="M12 25 L4 23 M108 25 L116 23" className="stroke-[#B8923A] dark:stroke-[#D9B253]" strokeWidth="1.4" strokeLinecap="round" />
     </svg>
   );
 }

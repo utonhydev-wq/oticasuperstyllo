@@ -11,11 +11,11 @@ export function Footer() {
   );
 
   return (
-    <footer className="relative bg-[#06352C] text-[#FAF8F4] border-t border-[#C9A44C]/35 pt-16 safe-footer-padding overflow-hidden">
+    <footer className="relative bg-[#06352C] dark:bg-[#05120F] text-[#FAF8F4] border-t border-[#C9A44C]/35 dark:border-[#1D4238] pt-16 safe-footer-padding overflow-hidden">
       {/* Subtle top champagne gold architectural hairline */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-2 inset-x-0 h-px bg-[#C9A44C]/18"
+        className="pointer-events-none absolute top-2 inset-x-0 h-px bg-[#C9A44C]/18 dark:bg-[#D9B253]/20"
       />
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">

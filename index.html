@@ -8,7 +8,24 @@
       name="description"
       content="Cuidamos da sua visão com carinho desde 2017 em Cavaleiro, Jaboatão dos Guararapes. Óculos de grau, óculos de sol, lentes de contato e consultas diariamente."
     />
-    <meta name="theme-color" content="#06352C" />
+    <meta name="theme-color" content="#FAF8F4" />
+
+    <!-- Prevent flash of incorrect theme on saved user preference -->
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('otica-theme');
+          if (saved === 'dark') {
+            document.documentElement.classList.add('dark');
+            document.documentElement.style.colorScheme = 'dark';
+            var meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) meta.setAttribute('content', '#071713');
+          } else {
+            document.documentElement.style.colorScheme = 'light';
+          }
+        } catch (e) {}
+      })();
+    </script>
 
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
@@ -80,7 +97,7 @@
       }
     </script>
   </head>
-  <body class="bg-[#FAF8F4] text-[#182420] antialiased selection:bg-[#0F3D2E] selection:text-[#FAF8F4]">
+  <body class="bg-[#FAF8F4] dark:bg-[#071713] text-[#182420] dark:text-[#F5F1E8] antialiased selection:bg-[#06352C] selection:text-[#FAF8F4] dark:selection:bg-[#D9B253] dark:selection:text-[#071713]">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
