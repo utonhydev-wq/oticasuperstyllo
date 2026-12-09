@@ -3,20 +3,24 @@ import { useCallback, useEffect, useState } from 'react';
 export type ThemeMode = 'light' | 'dark';
 
 const STORAGE_KEY = 'otica-theme';
+const USER_SET_KEY = 'otica-theme-user-set';
 const LIGHT_THEME_COLOR = '#FAF8F4';
 const DARK_THEME_COLOR = '#071713';
 
 function readInitialTheme(): ThemeMode {
-  if (typeof window === 'undefined') return 'light';
+  if (typeof window === 'undefined') return 'dark';
   try {
-    const saved = window.localStorage.getItem(STORAGE_KEY);
-    if (saved === 'dark' || saved === 'light') {
-      return saved;
+    const userSet = window.localStorage.getItem(USER_SET_KEY) === '1';
+    if (userSet) {
+      const saved = window.localStorage.getItem(STORAGE_KEY);
+      if (saved === 'dark' || saved === 'light') {
+        return saved;
+      }
     }
   } catch {
     // Ignore storage access errors in restricted browsing modes
   }
-  return document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+  return 'dark';
 }
 
 function applyThemeToDocument(theme: ThemeMode) {
@@ -38,15 +42,19 @@ export function useTheme() {
 
   useEffect(() => {
     applyThemeToDocument(theme);
-    try {
-      window.localStorage.setItem(STORAGE_KEY, theme);
-    } catch {
-      // Ignore storage write errors in private mode
-    }
   }, [theme]);
 
   const toggleTheme = useCallback(() => {
-    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+    setTheme((prev) => {
+      const next: ThemeMode = prev === 'dark' ? 'light' : 'dark';
+      try {
+        window.localStorage.setItem(STORAGE_KEY, next);
+        window.localStorage.setItem(USER_SET_KEY, '1');
+      } catch {
+        // Ignore storage write errors in private mode
+      }
+      return next;
+    });
   }, []);
 
   return {

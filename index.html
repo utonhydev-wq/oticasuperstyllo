@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" class="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -8,22 +8,26 @@
       name="description"
       content="Cuidamos da sua visão com carinho desde 2017 em Cavaleiro, Jaboatão dos Guararapes. Óculos de grau, óculos de sol, lentes de contato e consultas diariamente."
     />
-    <meta name="theme-color" content="#FAF8F4" />
+    <meta name="theme-color" content="#071713" />
 
-    <!-- Prevent flash of incorrect theme on saved user preference -->
+    <!-- Prevent flash of incorrect theme (Dark mode is the primary default) -->
     <script>
       (function () {
         try {
-          var saved = localStorage.getItem('otica-theme');
-          if (saved === 'dark') {
-            document.documentElement.classList.add('dark');
-            document.documentElement.style.colorScheme = 'dark';
-            var meta = document.querySelector('meta[name="theme-color"]');
-            if (meta) meta.setAttribute('content', '#071713');
-          } else {
-            document.documentElement.style.colorScheme = 'light';
+          var userSet = localStorage.getItem('otica-theme-user-set') === '1';
+          var saved = userSet ? localStorage.getItem('otica-theme') : null;
+          var isDark = saved !== 'light';
+          document.documentElement.classList.toggle('dark', isDark);
+          document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', isDark ? '#071713' : '#FAF8F4');
+          if (!userSet) {
+            localStorage.setItem('otica-theme', 'dark');
           }
-        } catch (e) {}
+        } catch (e) {
+          document.documentElement.classList.add('dark');
+          document.documentElement.style.colorScheme = 'dark';
+        }
       })();
     </script>
 
