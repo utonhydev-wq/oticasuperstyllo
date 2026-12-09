@@ -1,0 +1,186 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --color-emerald-deep: #06352C;
+  --color-emerald-mid: #0B4A3E;
+  --color-gold-accent: #B8923A;
+  --color-gold-light: #C9A44C;
+  --color-canvas-warm: #FAF8F4;
+  --color-surface-linen: #F4F0E7;
+  --color-border-sand: #E8E2D5;
+  --color-ink-primary: #182420;
+  --color-ink-secondary: #4B5B55;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    overflow-x: clip;
+    background-color: #FAF8F4;
+    color: #182420;
+  }
+
+  body {
+    overflow-x: clip;
+    min-height: 100dvh;
+    font-family: var(--font-sans);
+    background-color: #FAF8F4;
+    color: #182420;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-serif);
+    text-wrap: balance;
+    letter-spacing: -0.02em;
+    line-height: 1.08;
+  }
+
+  a,
+  button {
+    touch-action: manipulation;
+  }
+
+  :focus-visible {
+    outline: 2px solid #C9A44C;
+    outline-offset: 2px;
+  }
+}
+
+/* GPU-only subtle breathing float for Hero emblem */
+@keyframes emblemBreathe {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -4px, 0);
+  }
+}
+
+.animate-emblem-breathe {
+  animation: emblemBreathe 5s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* GPU-only soft pulse ring every 4s exclusively on official floating WhatsApp CTA */
+@keyframes whatsappSoftPulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.45;
+  }
+  35% {
+    transform: scale(1.38);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.38);
+    opacity: 0;
+  }
+}
+
+.whatsapp-pulse-ring {
+  animation: whatsappSoftPulse 4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  will-change: transform, opacity;
+}
+
+/* Subtle diagonal gold shimmer on primary CTA hover (compositor only) */
+.cta-shimmer {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.cta-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: -40% -20%;
+  background: linear-gradient(
+    115deg,
+    transparent 35%,
+    rgba(201, 164, 76, 0.26) 50%,
+    transparent 65%
+  );
+  transform: translate3d(-115%, 0, 0);
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.cta-shimmer:hover::after,
+.cta-shimmer:focus-visible::after {
+  transform: translate3d(115%, 0, 0);
+}
+
+/* Editorial stagger scroll reveal via IntersectionObserver (GPU only) */
+.reveal-item {
+  opacity: 0;
+  transform: translate3d(0, 14px, 0);
+  transition-property: opacity, transform;
+  transition-duration: 0.55s;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal-item[data-visible="true"] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Editorial sliding underline for desktop nav links */
+.nav-editorial-link {
+  position: relative;
+}
+
+.nav-editorial-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 1px;
+  background-color: #C9A44C;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nav-editorial-link:hover::after,
+.nav-editorial-link:focus-visible::after {
+  transform: scaleX(1);
+}
+
+/* Safe area helpers */
+.safe-bottom-stack {
+  bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+}
+
+.safe-footer-padding {
+  padding-bottom: calc(7rem + env(safe-area-inset-bottom, 0px));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-emblem-breathe,
+  .whatsapp-pulse-ring {
+    animation: none;
+  }
+
+  .cta-shimmer::after {
+    display: none;
+  }
+
+  .reveal-item {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}

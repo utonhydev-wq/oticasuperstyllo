@@ -1,0 +1,6 @@
+{
+  "name": "Ótica Super Styllo",
+  "description": "Ótica em Cavaleiro, Jaboatão dos Guararapes – PE. Desde 2017 cuidando da sua visão com carinho: óculos de grau, óculos de sol, lentes de contato e consultas diariamente.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
