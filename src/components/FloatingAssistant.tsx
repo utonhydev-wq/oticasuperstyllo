@@ -185,15 +185,15 @@ export function FloatingAssistant() {
             </div>
           ))}
 
-          {/* Quick-access clickable topic buttons */}
-          <div className="pt-1.5 flex flex-wrap gap-2">
+          {/* Quick-access clickable topic buttons (symmetrical 2x2 grid) */}
+          <div className="pt-1.5 grid grid-cols-2 gap-2 w-full">
             {QUICK_CHIPS.map((chip) => (
               <button
                 key={chip}
                 type="button"
                 tabIndex={isOpen ? 0 : -1}
                 onClick={() => sendQuestion(chip)}
-                className="px-3.5 py-2.5 rounded-xl border border-[#E8E2D5] dark:border-[#1D4238] bg-white dark:bg-[#0D241E] text-xs font-medium text-[#06352C] dark:text-[#F5F1E8] hover:border-[#C9A44C] dark:hover:border-[#D9B253]/55 hover:bg-[#F4F0E7]/70 dark:hover:bg-[#112F27] active:scale-[0.98] transition-[transform,border-color,background-color] duration-220 ease-[cubic-bezier(0.22,1,0.36,1)] min-h-[40px] text-left"
+                className="w-full min-h-[38px] px-2.5 py-2 rounded-xl flex items-center justify-center text-center text-[11px] sm:text-xs font-medium leading-none whitespace-nowrap overflow-hidden box-border border border-[#E8E2D5] dark:border-[#1D4238] bg-white dark:bg-[#0D241E] text-[#06352C] dark:text-[#F5F1E8] hover:border-[#C9A44C] dark:hover:border-[#D9B253]/55 hover:bg-[#F4F0E7]/70 dark:hover:bg-[#112F27] active:scale-[0.98] transition-[transform,border-color,background-color] duration-220 ease-[cubic-bezier(0.22,1,0.36,1)]"
               >
                 {chip}
               </button>

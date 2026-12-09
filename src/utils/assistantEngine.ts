@@ -15,7 +15,7 @@ export interface AssistantReply {
 }
 
 export const QUICK_CHIPS = [
-  'Horário de funcionamento',
+  'Horários da loja',
   'Agendar consulta',
   'Armações e modelos',
   'Endereço em Cavaleiro',
