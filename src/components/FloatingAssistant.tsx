@@ -83,16 +83,16 @@ export function FloatingAssistant() {
   );
 
   return (
-    <div className="fixed right-4 safe-bottom-stack z-[60] flex flex-col items-end gap-3 pointer-events-none">
-      {/* Smooth Open/Close Compact Front-End Assistant Panel (opacity + translateY + scale) */}
+    <>
+      {/* Smooth Open/Close Compact Front-End Assistant Panel anchored directly above WhatsApp FAB */}
       <section
         role="dialog"
         aria-label="Atendimento da Ótica Super Styllo"
         aria-hidden={!isOpen}
-        className={`origin-bottom-right w-[calc(100vw-2rem)] sm:w-[330px] lg:w-[340px] max-h-[min(390px,calc(100dvh-14rem))] rounded-2xl border border-[#E8E2D5] dark:border-[#1D4238] bg-white dark:bg-[#0D241E] shadow-[0_18px_40px_-12px_rgba(6,53,44,0.22)] dark:shadow-[0_22px_48px_-12px_rgba(0,0,0,0.75)] flex flex-col overflow-hidden transition-[opacity,transform,background-color] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        className={`fixed right-3 sm:right-5 bottom-[calc(5.25rem+env(safe-area-inset-bottom,0px))] z-[60] origin-bottom-right w-[min(86vw,325px)] sm:w-[330px] max-h-[min(390px,calc(100dvh-10.5rem))] rounded-[24px] border border-[#E8E2D5] dark:border-[#1D4238] bg-white dark:bg-[#0D241E] shadow-2xl flex flex-col overflow-hidden transition-[opacity,transform] duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none motion-reduce:transform-none ${
           isOpen
             ? 'opacity-100 translate-y-0 scale-100 pointer-events-auto'
-            : 'opacity-0 translate-y-3 scale-95 pointer-events-none'
+            : 'opacity-0 translate-y-2 scale-95 pointer-events-none'
         }`}
       >
         {/* Header */}
@@ -233,27 +233,25 @@ export function FloatingAssistant() {
         </form>
       </section>
 
-      {/* Vertical Action Stack: Assistant Button (Top) + Official WhatsApp FAB (Bottom) */}
-      <div className="pointer-events-auto flex flex-col items-end gap-3">
+      {/* Vertical Action Stack: Assistant Button (hidden while open) + Official WhatsApp FAB */}
+      <div className="fixed right-3 sm:right-5 safe-bottom-stack z-[55] flex flex-col items-end gap-3 pointer-events-none">
         <button
           type="button"
-          onClick={() => setIsOpen((prev) => !prev)}
+          onClick={() => setIsOpen(true)}
           aria-expanded={isOpen}
-          aria-label={
+          aria-hidden={isOpen}
+          tabIndex={isOpen ? -1 : 0}
+          aria-label="Abrir assistente de atendimento da Ótica Super Styllo"
+          className={`w-[52px] h-[52px] rounded-full bg-[#06352C] dark:bg-[#145943] text-[#FAF8F4] border border-[#C9A44C]/65 dark:border-[#D9B253]/65 shadow-[0_8px_22px_-6px_rgba(6,53,44,0.35)] dark:shadow-[0_10px_26px_-6px_rgba(0,0,0,0.65)] flex items-center justify-center hover:bg-[#0B4A3E] dark:hover:bg-[#196E53] active:scale-95 transition-[opacity,transform,background-color] duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none motion-reduce:transform-none ${
             isOpen
-              ? 'Fechar assistente de atendimento da Ótica Super Styllo'
-              : 'Abrir assistente de atendimento da Ótica Super Styllo'
-          }
-          className="w-[52px] h-[52px] rounded-full bg-[#06352C] dark:bg-[#145943] text-[#FAF8F4] border border-[#C9A44C]/65 dark:border-[#D9B253]/65 shadow-[0_8px_22px_-6px_rgba(6,53,44,0.35)] dark:shadow-[0_10px_26px_-6px_rgba(0,0,0,0.65)] flex items-center justify-center hover:bg-[#0B4A3E] dark:hover:bg-[#196E53] active:scale-95 transition-[transform,background-color] duration-220 ease-[cubic-bezier(0.22,1,0.36,1)]"
+              ? 'opacity-0 scale-75 pointer-events-none'
+              : 'opacity-100 scale-100 pointer-events-auto'
+          }`}
         >
-          {isOpen ? (
-            <X className="w-5 h-5" aria-hidden="true" />
-          ) : (
-            <AssistantChatIcon className="w-5 h-5" />
-          )}
+          <AssistantChatIcon className="w-5 h-5" />
         </button>
 
-        <div className="relative flex items-center justify-center">
+        <div className="relative flex items-center justify-center pointer-events-auto">
           <span
             aria-hidden="true"
             className="whatsapp-pulse-ring pointer-events-none absolute inset-0 rounded-full bg-[#25D366]"
@@ -269,6 +267,6 @@ export function FloatingAssistant() {
           </a>
         </div>
       </div>
-    </div>
+    </>
   );
 }
