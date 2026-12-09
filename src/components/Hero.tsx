@@ -1,10 +1,19 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowDown } from 'lucide-react';
 import { BRAND, buildWhatsAppUrl } from '../data/brand';
+import { getStoreStatus } from '../utils/storeHours';
 import { OpticalBlueprintArt, WhatsAppIcon } from './BrandIcons';
 
 export function Hero() {
   const [logoError, setLogoError] = useState(false);
+  const [storeStatus, setStoreStatus] = useState(() => getStoreStatus());
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setStoreStatus(getStoreStatus());
+    }, 30000);
+    return () => clearInterval(timer);
+  }, []);
 
   const heroWhatsAppUrl = buildWhatsAppUrl(
     'Olá! Vim pelo site da Ótica Super Styllo e gostaria de agendar uma consulta em Cavaleiro.',
@@ -55,9 +64,29 @@ export function Hero() {
               </a>
             </div>
 
-            {/* Quiet unboxed institutional metadata line */}
-            <div className="mt-8 pt-6 border-t border-[#E8E2D5] flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[0.84rem] text-[#4B5B55]">
-              <span className="font-medium text-[#182420]">{BRAND.neighborhood}, Jaboatão – PE</span>
+            {/* Quiet unboxed institutional metadata line with live store status badge */}
+            <div className="mt-8 pt-6 border-t border-[#E8E2D5] flex flex-wrap items-center gap-x-3 gap-y-2 text-[0.84rem] text-[#4B5B55]">
+              <span className="font-medium text-[#182420]">Cavaleiro, Jaboatão – PE</span>
+
+              {/* Live Store Status Pill Badge right beside location */}
+              <span
+                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium leading-none border ${
+                  storeStatus.isOpen
+                    ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                    : 'bg-rose-50 border-rose-200 text-rose-800'
+                }`}
+              >
+                <span
+                  className={`w-2 h-2 rounded-full ${
+                    storeStatus.isOpen ? 'bg-emerald-600 animate-pulse' : 'bg-rose-600'
+                  }`}
+                  aria-hidden="true"
+                />
+                <span>
+                  {storeStatus.isOpen ? 'Aberto agora' : 'Fechado agora'} • {storeStatus.detailLabel}
+                </span>
+              </span>
+
               <span aria-hidden="true" className="text-[#C9A44C]">
                 ·
               </span>

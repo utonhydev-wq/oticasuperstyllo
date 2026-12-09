@@ -1,4 +1,5 @@
 import { BRAND, buildWhatsAppUrl } from '../data/brand';
+import { getStoreStatus } from './storeHours';
 
 export interface AssistantSecondaryLink {
   label: string;
@@ -14,9 +15,9 @@ export interface AssistantReply {
 }
 
 export const QUICK_CHIPS = [
+  'Horário de funcionamento',
   'Agendar consulta',
   'Armações e modelos',
-  'Lentes de contato',
   'Endereço em Cavaleiro',
 ] as const;
 
@@ -31,24 +32,19 @@ function normalizeText(input: string): string {
 export function getAssistantReply(rawQuestion: string): AssistantReply {
   const question = rawQuestion.trim();
   const normalized = normalizeText(question);
+  const store = getStoreStatus();
 
-  // 1. Avaliações no Google (sem inventar notas ou quantidades)
+  // 1. Horário de funcionamento / Aberto agora
   if (
-    /(avaliar|avaliacao|avaliacoes|review|reviews|google|nota|estrelas|opiniao|elogio|experiencia|recomendar|comentario|comentarios)/.test(
+    /(horario|horarios|aberto|fechado|funcionamento|horas|que horas|expediente|dia de funcionamento)/.test(
       normalized,
-    ) &&
-    !/(mapa|como chegar|endereco|localizacao|onde fica)/.test(normalized)
+    )
   ) {
     return {
-      text: `Ficamos muito felizes com o seu carinho! Você pode deixar sua avaliação oficial da ${BRAND.name} diretamente no Google pelo botão abaixo.`,
-      secondaryLink: {
-        label: 'Avaliar a Ótica no Google',
-        url: BRAND.googleReviewUrl,
-        kind: 'review',
-      },
-      whatsappLabel: 'Falar com a equipe no WhatsApp',
+      text: `Status atual em Cavaleiro: ${store.statusLabel} (${store.detailLabel}). Nossos horários oficiais são de Segunda a Sexta das 08:00 às 17:00, e aos Sábados das 08:00 às 15:00 (Domingo: Fechado).`,
+      whatsappLabel: 'Confirmar horário no WhatsApp',
       whatsappUrl: buildWhatsAppUrl(
-        `Olá! Vim pelo site da Ótica Super Styllo e gostaria de falar com a equipe: "${question}"`,
+        `Olá! Vim pelo site da Ótica Super Styllo e gostaria de confirmar os horários de atendimento: "${question}"`,
       ),
     };
   }

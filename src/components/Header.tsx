@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import { BRAND, buildWhatsAppUrl } from '../data/brand';
+import { getStoreStatus } from '../utils/storeHours';
 import { WhatsAppIcon } from './BrandIcons';
 
 const NAV_ITEMS = [
@@ -13,7 +14,15 @@ export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [logoError, setLogoError] = useState(false);
+  const [storeStatus, setStoreStatus] = useState(() => getStoreStatus());
   const progressBarRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setStoreStatus(getStoreStatus());
+    }, 30000);
+    return () => clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     let rafId = 0;
@@ -69,10 +78,10 @@ export function Header() {
 
   return (
     <header
-      className={`fixed top-0 inset-x-0 z-40 bg-[#FAF8F4]/96 border-b transition-[box-shadow,border-color,background-color] duration-200 ${
+      className={`fixed top-0 inset-x-0 z-50 bg-[#FAF8F4] border-b transition-[box-shadow,border-color] duration-200 ${
         scrolled
           ? 'border-[#E8E2D5] shadow-[0_6px_24px_-12px_rgba(6,53,44,0.14)]'
-          : 'border-[#E8E2D5]/70 shadow-none'
+          : 'border-[#E8E2D5]/80 shadow-none'
       }`}
     >
       {/* 2px Champagne Gold reading progress bar (GPU transform only) */}
@@ -87,14 +96,14 @@ export function Header() {
         />
       </div>
 
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-[70px] flex items-center justify-between gap-4 lg:gap-8">
-        {/* Zone 1: Brand Emblem + Complete Name (never truncated on mobile) */}
+      <div className="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 h-[70px] flex items-center justify-between gap-3 lg:gap-8 bg-[#FAF8F4]">
+        {/* Zone 1: Brand Emblem + Complete Name (never truncated) */}
         <a
           href="#inicio"
-          className="flex items-center gap-2.5 sm:gap-3 shrink-0 group focus-visible:rounded-lg"
+          className="flex items-center gap-2 sm:gap-3 shrink-0 group focus-visible:rounded-lg"
           aria-label="Ótica Super Styllo — Início"
         >
-          <span className="w-10 h-10 rounded-full aspect-square bg-[#06352C] p-1 border border-[#C9A44C]/55 flex items-center justify-center shrink-0 overflow-hidden">
+          <span className="w-9 h-9 sm:w-10 sm:h-10 rounded-full aspect-square bg-[#06352C] p-1 border border-[#C9A44C]/55 flex items-center justify-center shrink-0 overflow-hidden">
             {!logoError ? (
               <img
                 src={BRAND.logoSrc}
@@ -108,15 +117,35 @@ export function Header() {
               <span className="font-serif text-sm font-semibold text-[#C9A44C]">SS</span>
             )}
           </span>
-          <span className="font-serif text-[1.28rem] sm:text-2xl font-semibold tracking-[-0.02em] text-[#06352C] leading-none whitespace-nowrap">
+
+          <span className="font-serif text-[1.15rem] sm:text-2xl font-semibold tracking-[-0.02em] text-[#06352C] leading-none whitespace-nowrap shrink-0">
             {BRAND.name}
           </span>
         </a>
 
+        {/* Centered Live Status Badge in Header's free space */}
+        <div className="flex-1 flex justify-center px-1 sm:px-2 shrink-0">
+          <span
+            className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm sm:text-[15px] font-semibold leading-none border transition-[opacity,transform] duration-300 shadow-sm ${
+              storeStatus.isOpen
+                ? 'bg-emerald-50 border-emerald-300 text-emerald-900'
+                : 'bg-red-50 border-red-300 text-red-900'
+            }`}
+          >
+            <span
+              className={`w-2.5 h-2.5 rounded-full ${
+                storeStatus.isOpen ? 'bg-emerald-600 animate-pulse' : 'bg-red-600'
+              }`}
+              aria-hidden="true"
+            />
+            <span>{storeStatus.isOpen ? 'Aberto' : 'Fechado'}</span>
+          </span>
+        </div>
+
         {/* Zone 2: Clean Desktop Navigation with sliding gold underline */}
         <nav
           aria-label="Navegação principal"
-          className="hidden md:flex items-center gap-7 lg:gap-9 text-sm font-medium text-[#4B5B55]"
+          className="hidden md:flex items-center gap-7 lg:gap-9 text-sm font-medium text-[#4B5B55] shrink-0"
         >
           {NAV_ITEMS.map((item) => (
             <a
@@ -147,7 +176,7 @@ export function Header() {
             aria-expanded={menuOpen}
             aria-controls="mobile-navigation"
             aria-label={menuOpen ? 'Fechar menu de navegação' : 'Abrir menu de navegação'}
-            className="md:hidden inline-flex items-center justify-center w-11 h-11 rounded-xl border border-[#E8E2D5] bg-white text-[#06352C] hover:border-[#C9A44C] active:scale-[0.97] transition-[transform,border-color,background-color] duration-150"
+            className="md:hidden inline-flex items-center justify-center w-11 h-11 rounded-xl border border-[#E8E2D5] bg-white text-[#06352C] hover:border-[#C9A44C] active:scale-[0.97] transition-[transform,border-color,background-color] duration-150 shrink-0"
           >
             {menuOpen ? (
               <X className="w-5 h-5" aria-hidden="true" />
@@ -162,7 +191,7 @@ export function Header() {
       <div
         id="mobile-navigation"
         aria-hidden={!menuOpen}
-        className={`md:hidden fixed top-[70px] inset-x-0 z-40 origin-top border-b border-[#E8E2D5] bg-[#FAF8F4] px-4 pt-3 pb-5 shadow-[0_14px_30px_-10px_rgba(6,53,44,0.12)] transition-[opacity,transform] duration-200 ${
+        className={`md:hidden fixed top-[70px] inset-x-0 z-50 origin-top border-b border-[#E8E2D5] bg-[#FAF8F4] px-4 pt-3 pb-5 shadow-[0_14px_30px_-10px_rgba(6,53,44,0.12)] transition-[opacity,transform] duration-200 ${
           menuOpen
             ? 'opacity-100 translate-y-0 scale-100 pointer-events-auto'
             : 'opacity-0 -translate-y-2 scale-[0.98] pointer-events-none'

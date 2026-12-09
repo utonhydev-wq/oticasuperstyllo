@@ -1,9 +1,20 @@
-import { ExternalLink, MapPin } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { ExternalLink, MapPin, Clock } from 'lucide-react';
 import { BRAND, buildWhatsAppUrl } from '../data/brand';
+import { getStoreStatus } from '../utils/storeHours';
 import { GoogleStarIcon, InstagramIcon, WhatsAppIcon } from './BrandIcons';
 import { Reveal } from './Reveal';
 
 export function LocationSection() {
+  const [storeStatus, setStoreStatus] = useState(() => getStoreStatus());
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setStoreStatus(getStoreStatus());
+    }, 30000);
+    return () => clearInterval(timer);
+  }, []);
+
   const visitWhatsAppUrl = buildWhatsAppUrl(
     'Olá! Gostaria de confirmar os horários disponíveis e visitar a Ótica Super Styllo em Cavaleiro.',
   );
@@ -26,9 +37,24 @@ export function LocationSection() {
                 Visite nossa ótica em Cavaleiro
               </h2>
 
-              <p className="mt-3.5 text-[0.95rem] leading-relaxed text-[#4B5B55] max-w-[54ch]">
-                {BRAND.scheduleNote}
-              </p>
+              {/* Live Store Status Badge */}
+              <div className="mt-4 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border text-xs font-medium">
+                <span
+                  className={`w-2 h-2 rounded-full ${
+                    storeStatus.isOpen
+                      ? 'bg-emerald-600 animate-pulse'
+                      : 'bg-rose-600'
+                  }`}
+                  aria-hidden="true"
+                />
+                <span
+                  className={
+                    storeStatus.isOpen ? 'text-emerald-900 font-semibold' : 'text-rose-900 font-semibold'
+                  }
+                >
+                  {storeStatus.statusLabel} • {storeStatus.detailLabel}
+                </span>
+              </div>
 
               <div className="mt-7 pt-6 border-t border-[#E8E2D5] space-y-5">
                 <div className="flex items-start gap-3">
@@ -45,6 +71,36 @@ export function LocationSection() {
                       <br />
                       {BRAND.cep}
                     </address>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3">
+                  <Clock
+                    className="w-5 h-5 shrink-0 text-[#B8923A] mt-0.5"
+                    aria-hidden="true"
+                  />
+                  <div>
+                    <p className="text-xs font-medium text-[#4B5B55]">Horário de Funcionamento</p>
+                    <div className="mt-1 space-y-1 text-sm text-[#182420]">
+                      <div className="flex items-center justify-between gap-4">
+                        <span className={storeStatus.currentDayName.includes('Segunda') || storeStatus.currentDayName.includes('Terça') || storeStatus.currentDayName.includes('Quarta') || storeStatus.currentDayName.includes('Quinta') || storeStatus.currentDayName.includes('Sexta') ? 'font-semibold text-[#06352C]' : ''}>
+                          Segunda a Sexta:
+                        </span>
+                        <span className="tabular-nums">08:00 – 17:00</span>
+                      </div>
+                      <div className="flex items-center justify-between gap-4">
+                        <span className={storeStatus.currentDayName === 'Sábado' ? 'font-semibold text-[#06352C]' : ''}>
+                          Sábado:
+                        </span>
+                        <span className="tabular-nums">08:00 – 15:00</span>
+                      </div>
+                      <div className="flex items-center justify-between gap-4">
+                        <span className={storeStatus.currentDayName === 'Domingo' ? 'font-semibold text-[#06352C]' : ''}>
+                          Domingo:
+                        </span>
+                        <span>Fechado</span>
+                      </div>
+                    </div>
                   </div>
                 </div>
 
