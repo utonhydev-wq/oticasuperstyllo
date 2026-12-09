@@ -83,20 +83,20 @@ export function FloatingAssistant() {
   );
 
   return (
-    <div className="fixed right-4 safe-bottom-stack z-40 flex flex-col items-end gap-3 pointer-events-none">
+    <div className="fixed right-4 safe-bottom-stack z-[60] flex flex-col items-end gap-3 pointer-events-none">
       {/* Smooth Open/Close Compact Front-End Assistant Panel (opacity + translateY + scale) */}
       <section
         role="dialog"
         aria-label="Atendimento da Ótica Super Styllo"
         aria-hidden={!isOpen}
-        className={`origin-bottom-right w-[calc(100vw-2rem)] sm:w-[368px] max-h-[70dvh] rounded-2xl border border-[#E8E2D5] dark:border-[#1D4238] bg-white dark:bg-[#0D241E] shadow-[0_18px_40px_-12px_rgba(6,53,44,0.22)] dark:shadow-[0_22px_48px_-12px_rgba(0,0,0,0.75)] flex flex-col overflow-hidden transition-[opacity,transform,background-color] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        className={`origin-bottom-right w-[calc(100vw-2rem)] sm:w-[370px] max-h-[min(460px,calc(100dvh-13rem))] rounded-2xl border border-[#E8E2D5] dark:border-[#1D4238] bg-white dark:bg-[#0D241E] shadow-[0_18px_40px_-12px_rgba(6,53,44,0.22)] dark:shadow-[0_22px_48px_-12px_rgba(0,0,0,0.75)] flex flex-col overflow-hidden transition-[opacity,transform,background-color] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           isOpen
             ? 'opacity-100 translate-y-0 scale-100 pointer-events-auto'
             : 'opacity-0 translate-y-3 scale-95 pointer-events-none'
         }`}
       >
         {/* Header */}
-        <div className="bg-[#06352C] dark:bg-[#091D18] text-[#FAF8F4] px-4 py-3.5 flex items-center justify-between gap-3 border-b border-[#C9A44C]/35 dark:border-[#1D4238] shrink-0">
+        <div className="bg-white dark:bg-[#091D18] px-4 py-3.5 flex items-center justify-between gap-3 border-b border-[#E8E2D5] dark:border-[#1D4238] shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
             <span className="w-9 h-9 rounded-full aspect-square bg-[#06352C] p-0.5 border border-[#C9A44C]/65 dark:border-[#D9B253]/70 flex items-center justify-center shrink-0 overflow-hidden">
               {!logoError ? (
@@ -113,10 +113,10 @@ export function FloatingAssistant() {
               )}
             </span>
             <div className="min-w-0">
-              <p className="font-serif text-lg font-semibold leading-tight text-[#FAF8F4]">
+              <p className="font-serif text-lg font-semibold leading-tight text-[#06352C] dark:text-[#F5F1E8]">
                 {BRAND.name}
               </p>
-              <p className="text-[0.72rem] text-[#FAF8F4]/78 dark:text-[#B6C7C0] leading-tight">
+              <p className="text-[0.72rem] text-[#4B5B55] dark:text-[#D5E2DD] leading-tight">
                 Atendimento informativo · Cavaleiro
               </p>
             </div>
@@ -127,14 +127,14 @@ export function FloatingAssistant() {
             tabIndex={isOpen ? 0 : -1}
             onClick={() => setIsOpen(false)}
             aria-label="Fechar atendimento"
-            className="w-11 h-11 -mr-1.5 rounded-xl flex items-center justify-center text-[#FAF8F4]/85 hover:text-white hover:bg-white/10 active:scale-[0.96] transition-[transform,background-color,color] duration-220 ease-[cubic-bezier(0.22,1,0.36,1)] shrink-0"
+            className="w-11 h-11 -mr-1.5 rounded-xl flex items-center justify-center text-[#4B5B55] dark:text-[#D5E2DD] hover:text-[#06352C] dark:hover:text-[#F5F1E8] hover:bg-[#06352C]/8 dark:hover:bg-white/10 active:scale-[0.96] transition-[transform,background-color,color] duration-220 ease-[cubic-bezier(0.22,1,0.36,1)] shrink-0"
           >
             <X className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
 
         {/* Messages Stream */}
-        <div className="flex-1 overflow-y-auto px-4 py-4 space-y-3.5 bg-[#FAF8F4] dark:bg-[#071713]">
+        <div className="flex-1 min-h-0 overflow-y-auto px-4 py-4 space-y-3.5 bg-[#FAF8F4] dark:bg-[#071713]">
           {messages.map((msg) => (
             <div
               key={msg.id}
