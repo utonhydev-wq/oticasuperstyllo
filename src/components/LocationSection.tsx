@@ -30,7 +30,7 @@ export function LocationSection() {
     <section
       id="localizacao"
       aria-labelledby="localizacao-titulo"
-      className="py-16 sm:py-22 lg:py-26 bg-[#FAF8F4] dark:bg-[#071713]"
+      className="py-16 sm:py-22 lg:py-26 border-t border-[#E8E2D5] dark:border-[#1D4238] bg-[#FAF8F4] dark:bg-[#071713]"
     >
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-10 items-stretch">

@@ -106,7 +106,7 @@
   will-change: transform, opacity;
 }
 
-/* GPU-only soft pulse ring for live "Aberto" status dot (3.5s) */
+/* GPU-only soft pulse ring for live "Aberto" status dot (4s) */
 @keyframes statusSoftPulse {
   0% {
     transform: scale(1);
@@ -123,8 +123,80 @@
 }
 
 .status-soft-pulse {
-  animation: statusSoftPulse 3.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  animation: statusSoftPulse 4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
   will-change: transform, opacity;
+}
+
+/* Pure-CSS 60fps Border Beam exclusively for primary service cards */
+@keyframes borderBeamSpin {
+  from {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+.border-beam-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  pointer-events: none;
+  overflow: hidden;
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  z-index: 2;
+}
+
+.border-beam-spinner {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 220%;
+  aspect-ratio: 1 / 1;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    transparent 292deg,
+    rgba(217, 178, 83, 0.25) 318deg,
+    rgba(184, 146, 58, 0.92) 340deg,
+    #D9B253 352deg,
+    transparent 360deg
+  );
+  animation: borderBeamSpin var(--beam-duration, 8s) linear infinite;
+  animation-delay: var(--beam-delay, 0s);
+  will-change: transform;
+}
+
+html.dark .border-beam-spinner {
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    transparent 290deg,
+    rgba(217, 178, 83, 0.28) 316deg,
+    rgba(217, 178, 83, 0.95) 340deg,
+    #F3DC96 352deg,
+    transparent 360deg
+  );
+}
+
+/* GPU-only smooth answer entrance for editorial FAQ accordion */
+@keyframes faqAnswerReveal {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -4px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.faq-answer-reveal {
+  animation: faqAnswerReveal 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 /* GPU-only discreet spinner for video buffering on 4G/5G */
@@ -170,7 +242,7 @@
 /* Editorial stagger scroll reveal via IntersectionObserver (GPU only, 500ms unified curve) */
 .reveal-item {
   opacity: 0;
-  transform: translate3d(0, 14px, 0);
+  transform: translate3d(0, 12px, 0);
   transition-property: opacity, transform;
   transition-duration: 0.5s;
   transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
@@ -280,7 +352,14 @@ html.dark .chat-scrollbar::-webkit-scrollbar-thumb:hover {
   .animate-emblem-breathe,
   .whatsapp-pulse-ring,
   .status-soft-pulse,
-  .animate-video-spinner {
+  .animate-video-spinner,
+  .faq-answer-reveal {
+    animation: none;
+  }
+
+  .border-beam-ring,
+  .border-beam-spinner {
+    display: none;
     animation: none;
   }
 

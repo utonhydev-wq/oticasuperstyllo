@@ -1,3 +1,4 @@
+import { FaqSection } from './components/FaqSection';
 import { FloatingAssistant } from './components/FloatingAssistant';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
@@ -25,6 +26,7 @@ export default function App() {
         <Hero />
         <ServicesSection />
         <VideoShowcase />
+        <FaqSection />
         <LocationSection />
       </main>
 

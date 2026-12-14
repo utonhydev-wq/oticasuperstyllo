@@ -7,6 +7,7 @@ import { MoonIcon, SunIcon, WhatsAppIcon } from './BrandIcons';
 const NAV_ITEMS = [
   { label: 'Serviços', href: '#servicos' },
   { label: 'Vitrine em Vídeo', href: '#vitrine' },
+  { label: 'Dúvidas', href: '#duvidas' },
   { label: 'Localização', href: '#localizacao' },
 ] as const;
 
@@ -96,7 +97,7 @@ export function Header({ isDark, onToggleTheme }: HeaderProps) {
       >
         <div
           ref={progressBarRef}
-          className="h-full w-full origin-left bg-[#C9A44C] dark:bg-[#D9B253]"
+          className="h-full w-full origin-left bg-[#D9B253]"
           style={{ transform: 'scaleX(0)' }}
         />
       </div>
