@@ -27,7 +27,6 @@ export function FloatingAssistant() {
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([INITIAL_MESSAGE]);
   const [inputValue, setInputValue] = useState('');
-  const [logoError, setLogoError] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
@@ -98,19 +97,8 @@ export function FloatingAssistant() {
         {/* Header */}
         <div className="bg-white dark:bg-[#091D18] px-3.5 py-2.5 flex items-center justify-between gap-2.5 border-b border-[#E8E2D5] dark:border-[#1D4238] shrink-0">
           <div className="flex items-center gap-2 min-w-0">
-            <span className="w-7 h-7 rounded-full aspect-square bg-[#06352C] p-0.5 border border-[#C9A44C]/65 dark:border-[#D9B253]/70 flex items-center justify-center shrink-0 overflow-hidden">
-              {!logoError ? (
-                <img
-                  src={BRAND.logoSrc}
-                  alt="Logo Ótica Super Styllo"
-                  onError={() => setLogoError(true)}
-                  className="w-full h-full rounded-full object-contain"
-                  width={28}
-                  height={28}
-                />
-              ) : (
-                <span className="font-serif text-[10px] font-semibold text-[#C9A44C]">SS</span>
-              )}
+            <span className="w-8 h-8 rounded-full aspect-square bg-[#0D241E] border-[1.5px] border-[rgba(217,178,83,0.78)] flex items-center justify-center shrink-0">
+              <AssistantChatIcon className="w-5 h-5 text-[#D9B253]" />
             </span>
             <div className="min-w-0">
               <p className="text-sm font-semibold leading-tight text-[#06352C] dark:text-[#F5F1E8]">
@@ -242,13 +230,13 @@ export function FloatingAssistant() {
           aria-hidden={isOpen}
           tabIndex={isOpen ? -1 : 0}
           aria-label="Abrir assistente de atendimento da Ótica Super Styllo"
-          className={`w-[52px] h-[52px] rounded-full bg-[#06352C] dark:bg-[#145943] text-[#FAF8F4] border border-[#C9A44C]/65 dark:border-[#D9B253]/65 shadow-[0_8px_22px_-6px_rgba(6,53,44,0.35)] dark:shadow-[0_10px_26px_-6px_rgba(0,0,0,0.65)] flex items-center justify-center hover:bg-[#0B4A3E] dark:hover:bg-[#196E53] active:scale-95 transition-[opacity,transform,background-color] duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none motion-reduce:transform-none ${
+          className={`group w-14 h-14 rounded-full bg-[#0D241E] border-[1.5px] border-[rgba(217,178,83,0.78)] shadow-[0_8px_24px_rgba(0,0,0,0.4)] flex items-center justify-center hover:border-[#EED282] hover:-translate-y-0.5 active:scale-95 transition-[opacity,transform,border-color,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none motion-reduce:transform-none ${
             isOpen
               ? 'opacity-0 scale-75 pointer-events-none'
               : 'opacity-100 scale-100 pointer-events-auto'
           }`}
         >
-          <AssistantChatIcon className="w-5 h-5" />
+          <AssistantChatIcon className="w-7 h-7 text-[#D9B253] group-hover:text-[#F3DC96] transition-colors duration-200" />
         </button>
 
         <div className="relative flex items-center justify-center pointer-events-auto">

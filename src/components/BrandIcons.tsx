@@ -34,22 +34,26 @@ export function InstagramIcon({ className = 'w-5 h-5', ...props }: SVGProps<SVGS
   );
 }
 
-export function AssistantChatIcon({ className = 'w-5 h-5', ...props }: SVGProps<SVGSVGElement>) {
+export function AssistantChatIcon({
+  className = 'w-7 h-7 text-[#D9B253] transition-colors duration-200',
+  ...props
+}: SVGProps<SVGSVGElement>) {
   return (
     <svg
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.75"
+      strokeWidth="1.65"
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
       className={className}
       {...props}
     >
-      <path d="M20 11.5a7.5 7.5 0 0 1-11.2 6.5L4 19.5l1.4-4.2A7.5 7.5 0 1 1 20 11.5Z" />
-      <path d="M9 10.5h6" />
-      <path d="M9 13.5h4" />
+      <path d="M12 2.75C6.89 2.75 2.75 6.66 2.75 11.48c0 1.82.6 3.51 1.62 4.91l-.96 3.86 4.02-.95c1.38.67 2.94 1.05 4.57 1.05 5.11 0 9.25-3.91 9.25-8.87S17.11 2.75 12 2.75Z" />
+      <circle cx="9.1" cy="11.5" r="2.15" />
+      <circle cx="14.9" cy="11.5" r="2.15" />
+      <path d="M11.25 11.4c.4-.45 1.1-.45 1.5 0" />
     </svg>
   );
 }
