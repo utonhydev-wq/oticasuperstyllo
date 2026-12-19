@@ -178,7 +178,7 @@ export function Hero() {
                   “{BRAND.taglineLove}”
                 </p>
                 <p className="mt-1 text-xs text-[#4B5B55] dark:text-[#B6C7C0]">
-                  Atendimento presencial em Cavaleiro · Desde {BRAND.foundedYear}
+                  Atendimento presencial em Cavaleiro e domiciliar · Desde {BRAND.foundedYear}
                 </p>
               </div>
             </div>

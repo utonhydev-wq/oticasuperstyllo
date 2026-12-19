@@ -113,6 +113,26 @@ export function SunIcon({ className = 'w-5 h-5', ...props }: SVGProps<SVGSVGElem
   );
 }
 
+export function HomeVisitIcon({ className = 'w-5 h-5', ...props }: SVGProps<SVGSVGElement>) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.55"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={className}
+      {...props}
+    >
+      <path d="M3.25 10.75 12 3.5l8.75 7.25" />
+      <path d="M5.75 9.25V19a1.5 1.5 0 0 0 1.5 1.5h9.5a1.5 1.5 0 0 0 1.5-1.5V9.25" />
+      <path d="M9.75 20.5v-5.75a1.25 1.25 0 0 1 1.25-1.25h2a1.25 1.25 0 0 1 1.25 1.25v5.75" />
+    </svg>
+  );
+}
+
 export function OpticalBlueprintArt({ className = '' }: { className?: string }) {
   return (
     <svg

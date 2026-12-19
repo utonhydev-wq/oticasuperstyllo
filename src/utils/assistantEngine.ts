@@ -34,7 +34,22 @@ export function getAssistantReply(rawQuestion: string): AssistantReply {
   const normalized = normalizeText(question);
   const store = getStoreStatus();
 
-  // 1. Horário de funcionamento / Aberto agora
+  // 1. Atendimento domiciliar / em casa (prioridade alta para não cair em regras genéricas)
+  if (
+    /(domicilio|domiciliar|em casa|ir em casa|atendimento em casa|levar armacao|levar armacoes|idoso|idosa|mobilidade)/.test(
+      normalized,
+    )
+  ) {
+    return {
+      text: `Sim! Além do atendimento presencial na nossa loja em Cavaleiro, a ${BRAND.name} também oferece atendimento domiciliar com agendamento prévio. Chame nossa equipe no WhatsApp para combinarmos o melhor dia, horário e confirmar a disponibilidade para o seu endereço.`,
+      whatsappLabel: 'Agendar atendimento em casa',
+      whatsappUrl: buildWhatsAppUrl(
+        'Olá! Gostaria de saber como funciona e agendar um atendimento domiciliar na Ótica Super Styllo.',
+      ),
+    };
+  }
+
+  // 2. Horário de funcionamento / Aberto agora
   if (
     /(horario|horarios|aberto|fechado|funcionamento|horas|que horas|expediente|dia de funcionamento)/.test(
       normalized,

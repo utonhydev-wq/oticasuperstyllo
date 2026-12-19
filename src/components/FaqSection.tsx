@@ -30,6 +30,19 @@ const FAQ_ITEMS: ReadonlyArray<FaqItem> = [
     },
   },
   {
+    id: 'atendimento-domiciliar',
+    question: 'Vocês fazem atendimento domiciliar?',
+    answer:
+      'Sim! Além do atendimento presencial na nossa loja em Cavaleiro, também oferecemos atendimento domiciliar com agendamento prévio. Basta chamar no WhatsApp para combinarmos o melhor dia, horário e confirmar a disponibilidade para o seu endereço.',
+    link: {
+      label: 'Agendar atendimento em casa no WhatsApp',
+      href: buildWhatsAppUrl(
+        'Olá! Gostaria de saber como funciona e agendar um atendimento domiciliar na Ótica Super Styllo.',
+      ),
+      kind: 'whatsapp',
+    },
+  },
+  {
     id: 'armacoes-e-lentes',
     question: 'Quais tipos de armações e lentes encontro na loja?',
     answer:
