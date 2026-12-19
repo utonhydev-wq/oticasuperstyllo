@@ -36,7 +36,7 @@ export function ChristmasLightsGarland() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none overflow-hidden absolute top-full inset-x-0 h-7 z-40 select-none"
+      className="christmas-lights-garland pointer-events-none overflow-hidden absolute top-full inset-x-0 h-7 z-40 select-none"
     >
       <svg
         viewBox="0 0 1440 30"
@@ -56,7 +56,6 @@ export function ChristmasLightsGarland() {
           const pulseStyle = {
             '--bulb-duration': bulb.duration,
             '--bulb-delay': bulb.delay,
-            transformOrigin: `${bulb.x}px ${bulb.y + 4}px`,
           } as CSSProperties;
 
           return (
@@ -96,34 +95,34 @@ interface SnowflakeSpec {
   desktopOnly?: boolean;
 }
 
-// 14 mobile flakes + 10 desktop-only flakes = 24 total on desktop (60fps CSS-only)
+// 11 lightweight mobile flakes (<=768px) + 13 desktop-only flakes = 24 total on md+ (GPU translate3d only)
 const SNOWFLAKES: ReadonlyArray<SnowflakeSpec> = [
-  { left: '4%', size: 3, duration: '13.5s', delay: '-2.1s', sway: '14px', opacityDark: 0.42, opacityLight: 0.36, tone: 'gold' },
-  { left: '11%', size: 4, duration: '16.2s', delay: '-9.4s', sway: '-16px', opacityDark: 0.34, opacityLight: 0.3, tone: 'pearl' },
-  { left: '19%', size: 2.5, duration: '11.8s', delay: '-5.2s', sway: '12px', opacityDark: 0.48, opacityLight: 0.38, tone: 'gold' },
-  { left: '27%', size: 4.5, duration: '18.4s', delay: '-13.1s', sway: '-18px', opacityDark: 0.3, opacityLight: 0.28, tone: 'pearl' },
-  { left: '34%', size: 3, duration: '14.6s', delay: '-7.8s', sway: '15px', opacityDark: 0.45, opacityLight: 0.36, tone: 'gold' },
-  { left: '42%', size: 2, duration: '12.4s', delay: '-3.5s', sway: '-11px', opacityDark: 0.52, opacityLight: 0.4, tone: 'pearl' },
-  { left: '51%', size: 3.5, duration: '15.8s', delay: '-11.2s', sway: '17px', opacityDark: 0.38, opacityLight: 0.32, tone: 'gold' },
-  { left: '59%', size: 5, duration: '19.2s', delay: '-6.4s', sway: '-14px', opacityDark: 0.28, opacityLight: 0.26, tone: 'pearl' },
-  { left: '66%', size: 2.5, duration: '13.1s', delay: '-1.6s', sway: '13px', opacityDark: 0.5, opacityLight: 0.38, tone: 'gold' },
-  { left: '74%', size: 4, duration: '17.0s', delay: '-14.3s', sway: '-16px', opacityDark: 0.35, opacityLight: 0.3, tone: 'pearl' },
-  { left: '81%', size: 3, duration: '14.0s', delay: '-8.5s', sway: '14px', opacityDark: 0.46, opacityLight: 0.36, tone: 'gold' },
-  { left: '87%', size: 2.5, duration: '12.9s', delay: '-4.7s', sway: '-12px', opacityDark: 0.5, opacityLight: 0.4, tone: 'pearl' },
-  { left: '92%', size: 4, duration: '16.5s', delay: '-10.8s', sway: '15px', opacityDark: 0.36, opacityLight: 0.32, tone: 'gold' },
-  { left: '97%', size: 3, duration: '15.1s', delay: '-0.9s', sway: '-13px', opacityDark: 0.44, opacityLight: 0.34, tone: 'pearl' },
+  { left: '5%', size: 3, duration: '13.5s', delay: '-2.1s', sway: '14px', opacityDark: 0.42, opacityLight: 0.36, tone: 'gold' },
+  { left: '14%', size: 4, duration: '16.2s', delay: '-9.4s', sway: '-16px', opacityDark: 0.34, opacityLight: 0.3, tone: 'pearl' },
+  { left: '23%', size: 2.5, duration: '11.8s', delay: '-5.2s', sway: '12px', opacityDark: 0.48, opacityLight: 0.38, tone: 'gold' },
+  { left: '33%', size: 3, duration: '14.6s', delay: '-7.8s', sway: '15px', opacityDark: 0.45, opacityLight: 0.36, tone: 'gold' },
+  { left: '43%', size: 2.5, duration: '12.4s', delay: '-3.5s', sway: '-11px', opacityDark: 0.52, opacityLight: 0.4, tone: 'pearl' },
+  { left: '52%', size: 3.5, duration: '15.8s', delay: '-11.2s', sway: '17px', opacityDark: 0.38, opacityLight: 0.32, tone: 'gold' },
+  { left: '62%', size: 4, duration: '18.2s', delay: '-6.4s', sway: '-14px', opacityDark: 0.3, opacityLight: 0.28, tone: 'pearl' },
+  { left: '71%', size: 2.5, duration: '13.1s', delay: '-1.6s', sway: '13px', opacityDark: 0.5, opacityLight: 0.38, tone: 'gold' },
+  { left: '80%', size: 3.5, duration: '16.8s', delay: '-14.3s', sway: '-16px', opacityDark: 0.36, opacityLight: 0.3, tone: 'pearl' },
+  { left: '89%', size: 3, duration: '14.0s', delay: '-8.5s', sway: '14px', opacityDark: 0.46, opacityLight: 0.36, tone: 'gold' },
+  { left: '96%', size: 3, duration: '15.1s', delay: '-0.9s', sway: '-13px', opacityDark: 0.44, opacityLight: 0.34, tone: 'pearl' },
 
-  // Desktop-only extra 10 flakes (total 24 on md+)
+  // Desktop-only extra 13 flakes (total 24 on md+)
   { left: '8%', size: 2.5, duration: '14.8s', delay: '-6.2s', sway: '11px', opacityDark: 0.4, opacityLight: 0.34, tone: 'pearl', desktopOnly: true },
-  { left: '16%', size: 3.5, duration: '17.6s', delay: '-12.4s', sway: '-15px', opacityDark: 0.32, opacityLight: 0.28, tone: 'gold', desktopOnly: true },
-  { left: '24%', size: 2, duration: '11.4s', delay: '-3.1s', sway: '10px', opacityDark: 0.54, opacityLight: 0.42, tone: 'pearl', desktopOnly: true },
+  { left: '17%', size: 3.5, duration: '17.6s', delay: '-12.4s', sway: '-15px', opacityDark: 0.32, opacityLight: 0.28, tone: 'gold', desktopOnly: true },
+  { left: '26%', size: 4.5, duration: '18.4s', delay: '-13.1s', sway: '-18px', opacityDark: 0.3, opacityLight: 0.28, tone: 'pearl', desktopOnly: true },
+  { left: '30%', size: 2, duration: '11.4s', delay: '-3.1s', sway: '10px', opacityDark: 0.54, opacityLight: 0.42, tone: 'pearl', desktopOnly: true },
   { left: '38%', size: 4.5, duration: '18.9s', delay: '-15.0s', sway: '-19px', opacityDark: 0.26, opacityLight: 0.26, tone: 'gold', desktopOnly: true },
   { left: '47%', size: 3, duration: '13.9s', delay: '-8.1s', sway: '14px', opacityDark: 0.44, opacityLight: 0.35, tone: 'pearl', desktopOnly: true },
-  { left: '55%', size: 2.5, duration: '12.2s', delay: '-1.9s', sway: '-12px', opacityDark: 0.48, opacityLight: 0.38, tone: 'gold', desktopOnly: true },
-  { left: '63%', size: 4, duration: '16.8s', delay: '-10.1s', sway: '16px', opacityDark: 0.34, opacityLight: 0.3, tone: 'pearl', desktopOnly: true },
-  { left: '71%', size: 3, duration: '14.3s', delay: '-5.7s', sway: '-13px', opacityDark: 0.42, opacityLight: 0.34, tone: 'gold', desktopOnly: true },
+  { left: '56%', size: 2.5, duration: '12.2s', delay: '-1.9s', sway: '-12px', opacityDark: 0.48, opacityLight: 0.38, tone: 'gold', desktopOnly: true },
+  { left: '66%', size: 4, duration: '16.8s', delay: '-10.1s', sway: '16px', opacityDark: 0.34, opacityLight: 0.3, tone: 'pearl', desktopOnly: true },
+  { left: '74%', size: 3, duration: '14.3s', delay: '-5.7s', sway: '-13px', opacityDark: 0.42, opacityLight: 0.34, tone: 'gold', desktopOnly: true },
   { left: '78%', size: 5, duration: '20.0s', delay: '-16.5s', sway: '18px', opacityDark: 0.25, opacityLight: 0.25, tone: 'pearl', desktopOnly: true },
-  { left: '89%', size: 2.5, duration: '13.4s', delay: '-7.3s', sway: '-11px', opacityDark: 0.46, opacityLight: 0.38, tone: 'gold', desktopOnly: true },
+  { left: '85%', size: 2.5, duration: '12.9s', delay: '-4.7s', sway: '-12px', opacityDark: 0.5, opacityLight: 0.4, tone: 'pearl', desktopOnly: true },
+  { left: '92%', size: 4, duration: '16.5s', delay: '-10.8s', sway: '15px', opacityDark: 0.36, opacityLight: 0.32, tone: 'gold', desktopOnly: true },
+  { left: '98%', size: 2.5, duration: '13.4s', delay: '-7.3s', sway: '-11px', opacityDark: 0.46, opacityLight: 0.38, tone: 'gold', desktopOnly: true },
 ];
 
 export function ChristmasSnowfall({ isDark }: { isDark: boolean }) {

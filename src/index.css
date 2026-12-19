@@ -127,7 +127,7 @@
   will-change: transform, opacity;
 }
 
-/* Pure-CSS 60fps Border Beam exclusively for primary service cards */
+/* 100% GPU-accelerated Border Beam (solid-inset cover, zero mask-composite) */
 @keyframes borderBeamSpin {
   from {
     transform: translate(-50%, -50%) rotate(0deg);
@@ -137,26 +137,22 @@
   }
 }
 
-.border-beam-ring {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1.5px;
-  pointer-events: none;
+.border-beam-card {
+  position: relative;
   overflow: hidden;
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  mask-composite: exclude;
-  z-index: 2;
+  isolation: isolate;
+  contain: layout paint;
 }
 
-.border-beam-spinner {
+.border-beam-card::before {
+  content: "";
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 220%;
+  width: 170%;
   aspect-ratio: 1 / 1;
+  pointer-events: none;
+  z-index: 0;
   background: conic-gradient(
     from 0deg,
     transparent 0deg,
@@ -168,10 +164,19 @@
   );
   animation: borderBeamSpin var(--beam-duration, 8s) linear infinite;
   animation-delay: var(--beam-delay, 0s);
+  animation-play-state: paused;
   will-change: transform;
 }
 
-html.dark .border-beam-spinner {
+.border-beam-card--wide::before {
+  width: 125%;
+}
+
+.border-beam-card[data-beam-visible="true"]::before {
+  animation-play-state: running;
+}
+
+html.dark .border-beam-card::before {
   background: conic-gradient(
     from 0deg,
     transparent 0deg,
@@ -344,26 +349,32 @@ html.dark .chat-scrollbar::-webkit-scrollbar-thumb:hover {
   background-color: rgba(217, 178, 83, 0.45);
 }
 
-/* Subtle 60fps Christmas lights pulse (GPU-only opacity + transform) */
+/* Subtle 60fps Christmas lights pulse (GPU-only opacity, zero scale/blur/drop-shadow) */
 @keyframes christmasLightPulse {
   0%,
   100% {
-    opacity: 0.48;
-    transform: scale(0.94);
+    opacity: 0.55;
   }
   50% {
     opacity: 1;
-    transform: scale(1.06);
   }
+}
+
+.christmas-lights-garland {
+  contain: layout paint;
 }
 
 .christmas-light-bulb {
   animation: christmasLightPulse var(--bulb-duration, 4.4s) ease-in-out infinite;
   animation-delay: var(--bulb-delay, 0s);
-  will-change: opacity, transform;
+  will-change: opacity;
 }
 
-/* Gentle 60fps dual-theme snowfall (GPU-only translate3d) */
+/* Gentle 60fps dual-theme snowfall (GPU-only translate3d + contain: strict) */
+.christmas-snowfall {
+  contain: strict;
+}
+
 @keyframes snowfallDrift {
   0% {
     transform: translate3d(0, -12px, 0);
@@ -462,7 +473,6 @@ html.dark .chat-scrollbar::-webkit-scrollbar-thumb:hover {
   .christmas-light-bulb {
     animation: none;
     opacity: 0.82;
-    transform: none;
   }
 
   .christmas-snowfall,
@@ -471,8 +481,7 @@ html.dark .chat-scrollbar::-webkit-scrollbar-thumb:hover {
     animation: none;
   }
 
-  .border-beam-ring,
-  .border-beam-spinner {
+  .border-beam-card::before {
     display: none;
     animation: none;
   }
