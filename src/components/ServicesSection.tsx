@@ -49,9 +49,22 @@ export function ServicesSection() {
                 {/* Compact Horizontal Home Visit Callout Positioned Cleanly Between 01/02 and 03/04 */}
                 {index === 2 && (
                   <Reveal delayMs={76} className="md:col-span-2">
-                    <div className="rounded-2xl bg-white dark:bg-[#0D241E] border border-[#C9A44C]/55 dark:border-[#D9B253]/45 px-5 py-3.5 sm:px-6 sm:py-4 shadow-[0_4px_20px_-4px_rgba(6,53,44,0.06)] dark:shadow-[0_8px_24px_-6px_rgba(0,0,0,0.34)] hover:border-[#B8923A]/75 dark:hover:border-[#D9B253]/65 transition-[border-color,background-color] duration-220 ease-[cubic-bezier(0.22,1,0.36,1)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                      <div className="flex items-start sm:items-center gap-3 min-w-0">
-                        <span className="mt-0.5 sm:mt-0 w-9 h-9 rounded-full border border-[#C9A44C]/40 dark:border-[#D9B253]/35 bg-[#FAF8F4] dark:bg-[#071713] flex items-center justify-center shrink-0">
+                    <div className="relative rounded-2xl border border-[#D9B253]/45 bg-[linear-gradient(110deg,#FBF6E8_0%,#FFFFFF_55%,#FAF5E6_100%)] dark:bg-[linear-gradient(110deg,rgba(217,178,83,0.11)_0%,rgba(14,40,33,0.96)_48%,rgba(217,178,83,0.06)_100%)] px-5 py-3.5 sm:px-6 sm:py-4 shadow-[0_6px_22px_-6px_rgba(6,53,44,0.09)] dark:shadow-[0_0_24px_rgba(217,178,83,0.08)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                      {/* Subtle 1.5px Slow Golden Border Beam (CSS-only 60fps, disabled in prefers-reduced-motion) */}
+                      <div aria-hidden="true" className="border-beam-ring">
+                        <div
+                          className="border-beam-spinner"
+                          style={
+                            {
+                              '--beam-duration': '10s',
+                              '--beam-delay': '-1.8s',
+                            } as CSSProperties
+                          }
+                        />
+                      </div>
+
+                      <div className="relative z-[1] flex items-start sm:items-center gap-3 min-w-0">
+                        <span className="mt-0.5 sm:mt-0 w-9 h-9 rounded-full border border-[#D9B253]/45 bg-[#D9B253]/12 flex items-center justify-center shrink-0">
                           <HomeVisitIcon className="w-5 h-5 shrink-0 text-[#B8923A] dark:text-[#D9B253]" />
                         </span>
                         <div className="min-w-0">
@@ -68,14 +81,12 @@ export function ServicesSection() {
                         href={buildWhatsAppUrl(HOME_VISIT_WHATSAPP_MESSAGE)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="group inline-flex items-center gap-2 text-sm font-semibold text-[#B8923A] dark:text-[#D9B253] hover:text-[#06352C] dark:hover:text-[#F3DC96] active:scale-[0.98] transition-[transform,color] duration-220 ease-[cubic-bezier(0.22,1,0.36,1)] min-h-[44px] py-1 shrink-0 self-start sm:self-center"
+                        className="group relative z-[1] rounded-full px-4 py-2 text-sm font-medium inline-flex items-center gap-2 shrink-0 self-start sm:self-center bg-[#145943]/10 hover:bg-[#145943]/15 border border-[#145943]/30 text-[#0F4534] dark:bg-[#D9B253]/15 dark:hover:bg-[#D9B253]/25 dark:border-[#D9B253]/45 dark:text-[#E8C872] hover:-translate-y-0.5 active:scale-[0.98] transition-[background-color,border-color,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
                       >
-                        <WhatsAppIcon className="w-4 h-4 shrink-0 text-[#06352C] dark:text-[#D9B253]" />
-                        <span className="underline decoration-[#C9A44C]/75 dark:decoration-[#D9B253]/70 underline-offset-4 group-hover:decoration-[#06352C] dark:group-hover:decoration-[#F3DC96]">
-                          Agendar em casa
-                        </span>
+                        <WhatsAppIcon className="w-4 h-4 shrink-0" />
+                        <span>Agendar em casa</span>
                         <ArrowUpRight
-                          className="w-4 h-4 shrink-0 text-[#B8923A] dark:text-[#D9B253] transition-transform duration-220 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                          className="w-4 h-4 shrink-0 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                           aria-hidden="true"
                         />
                       </a>
