@@ -148,9 +148,13 @@ export function Hero() {
                   <OpticalBlueprintArt className="w-full h-full max-w-[360px]" />
                 </div>
 
-                {/* Breathing circular brand emblem (5s subtle float) */}
+                {/* Breathing circular brand emblem (5s subtle float) with discreet golden Christmas halo */}
                 <div className="relative z-10 -mt-8 animate-emblem-breathe">
-                  <div className="w-36 h-36 sm:w-44 sm:h-44 rounded-full aspect-square bg-[#06352C] p-2 border-2 border-[#C9A44C]/75 dark:border-[#D9B253]/80 shadow-[0_12px_28px_-12px_rgba(6,53,44,0.35)] dark:shadow-[0_14px_32px_-10px_rgba(0,0,0,0.65)] flex items-center justify-center overflow-hidden">
+                  <span
+                    aria-hidden="true"
+                    className="christmas-logo-halo pointer-events-none absolute -inset-3 rounded-full bg-[radial-gradient(circle,rgba(217,178,83,0.34)_0%,rgba(217,178,83,0.12)_52%,transparent_72%)] dark:bg-[radial-gradient(circle,rgba(217,178,83,0.42)_0%,rgba(217,178,83,0.14)_52%,transparent_72%)]"
+                  />
+                  <div className="relative w-36 h-36 sm:w-44 sm:h-44 rounded-full aspect-square bg-[#06352C] p-2 border-2 border-[#C9A44C]/80 dark:border-[#D9B253]/85 shadow-[0_0_24px_rgba(217,178,83,0.22),0_12px_28px_-12px_rgba(6,53,44,0.35)] dark:shadow-[0_0_28px_rgba(217,178,83,0.28),0_14px_32px_-10px_rgba(0,0,0,0.65)] flex items-center justify-center overflow-hidden">
                     {!logoError ? (
                       <img
                         src={BRAND.logoSrc}

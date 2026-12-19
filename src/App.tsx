@@ -1,3 +1,4 @@
+import { ChristmasSnowfall } from './components/ChristmasDecorations';
 import { FaqSection } from './components/FaqSection';
 import { FloatingAssistant } from './components/FloatingAssistant';
 import { Footer } from './components/Footer';
@@ -31,6 +32,7 @@ export default function App() {
       </main>
 
       <Footer />
+      <ChristmasSnowfall isDark={isDark} />
       <FloatingAssistant />
     </div>
   );

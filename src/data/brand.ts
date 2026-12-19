@@ -95,15 +95,15 @@ export interface ShowcaseVideo {
 
 export const SHOWCASE_VIDEOS: ShowcaseVideo[] = [
   {
-    id: 'video-metal',
-    src: '/videos/video-1-armacao-metal.mp4',
-    title: 'Armações em Metal Leve',
+    id: 'video-natal',
+    src: '/assets/aistudio/WhatsApp_Video_2026-12-19_at_13.15.45_afdb76b1.mp4',
+    title: 'O Brilho do Natal Começa no Olhar',
     description:
-      'A sua armação está aqui — modelos finos em tons dourado, rosé e grafite com acabamento delicado nas hastes.',
-    ctaLabel: 'Ver modelos em metal no WhatsApp',
+      'Novidades em armações translúcidas, acetato com hastes de metal, metal leve e modelos sem aro selecionados para valorizar o seu rosto.',
+    ctaLabel: 'Consultar lançamentos no WhatsApp',
     whatsappMessage:
-      'Olá! Vi o vídeo das armações em metal no site da Ótica Super Styllo e gostaria de conhecer os modelos disponíveis.',
-    frameDetail: 'Metal leve · Dourado, rosé e grafite',
+      'Olá! Vi o vídeo da Coleção Especial de Natal no site da Ótica Super Styllo e gostaria de consultar os lançamentos disponíveis.',
+    frameDetail: 'Coleção Especial de Natal · Lançamentos',
   },
   {
     id: 'video-retro',

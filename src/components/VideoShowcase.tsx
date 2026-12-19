@@ -1,7 +1,35 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { SHOWCASE_VIDEOS, buildWhatsAppUrl } from '../data/brand';
 import { VideoFallbackArt, WhatsAppIcon } from './BrandIcons';
 import { Reveal } from './Reveal';
+
+type PlaybackSpeed = 1 | 2 | 3;
+const PLAYBACK_SPEEDS: readonly PlaybackSpeed[] = [1, 2, 3];
+const CONTROLS_AUTO_HIDE_MS = 1500;
+const IOS_INLINE_ATTRS = { 'webkit-playsinline': 'true' } as Record<string, string>;
+
+interface WebKitVideoElement extends HTMLVideoElement {
+  webkitEnterFullscreen?: () => void;
+  webkitExitFullscreen?: () => void;
+  webkitDisplayingFullscreen?: boolean;
+}
+
+interface WebKitDocument extends Document {
+  webkitFullscreenElement?: Element | null;
+  webkitExitFullscreen?: () => Promise<void> | void;
+}
+
+interface WebKitHTMLElement extends HTMLDivElement {
+  webkitRequestFullscreen?: () => Promise<void> | void;
+}
+
+function formatTime(seconds: number): string {
+  if (!Number.isFinite(seconds) || seconds < 0) return '00:00';
+  const totalSeconds = Math.floor(seconds);
+  const mins = Math.floor(totalSeconds / 60);
+  const secs = totalSeconds % 60;
+  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+}
 
 function PlayIcon() {
   return (
@@ -63,18 +91,60 @@ function VolumeOffIcon() {
   );
 }
 
-const IOS_INLINE_ATTRS = { 'webkit-playsinline': 'true' } as Record<string, string>;
-const PAUSE_AUTO_HIDE_MS = 2500;
+function FullscreenEnterIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.85"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className="w-[18px] h-[18px]"
+    >
+      <path d="M8 3.75H4.75a1 1 0 0 0-1 1V8" />
+      <path d="M16 3.75h3.25a1 1 0 0 1 1 1V8" />
+      <path d="M20.25 16v3.25a1 1 0 0 1-1 1H16" />
+      <path d="M3.75 16v3.25a1 1 0 0 0 1 1H8" />
+    </svg>
+  );
+}
+
+function FullscreenExitIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.85"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className="w-[18px] h-[18px]"
+    >
+      <path d="M8.5 3.75v3.75a1 1 0 0 1-1 1H3.75" />
+      <path d="M15.5 3.75v3.75a1 1 0 0 0 1 1h3.75" />
+      <path d="M15.5 20.25V16.5a1 1 0 0 1 1-1h3.75" />
+      <path d="M8.5 20.25V16.5a1 1 0 0 0-1-1H3.75" />
+    </svg>
+  );
+}
 
 export function VideoShowcase() {
   const videoRefs = useRef<(HTMLVideoElement | null)[]>([]);
   const frameRefs = useRef<(HTMLDivElement | null)[]>([]);
   const hideTimerRef = useRef<number | null>(null);
+  const scrubbingRef = useRef(false);
+
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
-  const [showPauseButton, setShowPauseButton] = useState(false);
+  const [controlsVisible, setControlsVisible] = useState(true);
+  const [fullscreenIndex, setFullscreenIndex] = useState<number | null>(null);
   const [bufferingMap, setBufferingMap] = useState<Record<string, boolean>>({});
   const [mutedMap, setMutedMap] = useState<Record<string, boolean>>({});
-  const [progressMap, setProgressMap] = useState<Record<string, number>>({});
+  const [currentTimeMap, setCurrentTimeMap] = useState<Record<string, number>>({});
+  const [durationMap, setDurationMap] = useState<Record<string, number>>({});
+  const [speedMap, setSpeedMap] = useState<Record<string, PlaybackSpeed>>({});
   const [failedVideos, setFailedVideos] = useState<Record<string, boolean>>({});
 
   const clearHideTimer = () => {
@@ -84,13 +154,14 @@ export function VideoShowcase() {
     }
   };
 
-  const scheduleHidePause = () => {
+  const scheduleHideControls = () => {
     clearHideTimer();
-    setShowPauseButton(true);
+    setControlsVisible(true);
+    if (scrubbingRef.current) return;
     hideTimerRef.current = window.setTimeout(() => {
-      setShowPauseButton(false);
+      setControlsVisible(false);
       hideTimerRef.current = null;
-    }, PAUSE_AUTO_HIDE_MS);
+    }, CONTROLS_AUTO_HIDE_MS);
   };
 
   useEffect(() => {
@@ -98,6 +169,27 @@ export function VideoShowcase() {
       if (hideTimerRef.current !== null) {
         window.clearTimeout(hideTimerRef.current);
       }
+    };
+  }, []);
+
+  // Track standard browser fullscreen exit/change
+  useEffect(() => {
+    const syncFullscreen = () => {
+      const doc = document as WebKitDocument;
+      const fsEl = document.fullscreenElement ?? doc.webkitFullscreenElement ?? null;
+      if (!fsEl) {
+        setFullscreenIndex(null);
+        return;
+      }
+      const matchedIdx = frameRefs.current.findIndex((el) => el === fsEl);
+      setFullscreenIndex(matchedIdx >= 0 ? matchedIdx : null);
+    };
+
+    document.addEventListener('fullscreenchange', syncFullscreen);
+    document.addEventListener('webkitfullscreenchange', syncFullscreen);
+    return () => {
+      document.removeEventListener('fullscreenchange', syncFullscreen);
+      document.removeEventListener('webkitfullscreenchange', syncFullscreen);
     };
   }, []);
 
@@ -112,8 +204,8 @@ export function VideoShowcase() {
             const idxAttr = entry.target.getAttribute('data-video-index');
             if (idxAttr === null) continue;
             const idx = Number(idxAttr);
-            const videoEl = videoRefs.current[idx];
-            if (videoEl && !videoEl.paused) {
+            const videoEl = videoRefs.current[idx] as WebKitVideoElement | null;
+            if (videoEl && !videoEl.paused && !videoEl.webkitDisplayingFullscreen) {
               videoEl.pause();
             }
           }
@@ -144,7 +236,7 @@ export function VideoShowcase() {
     if (!videoEl.paused && !videoEl.ended) {
       videoEl.pause();
       clearHideTimer();
-      setShowPauseButton(false);
+      setControlsVisible(true);
       setBufferingMap((prev) => ({ ...prev, [videoId]: false }));
       setActiveIndex((current) => (current === index ? null : current));
       return;
@@ -154,8 +246,11 @@ export function VideoShowcase() {
 
     if (videoEl.ended) {
       videoEl.currentTime = 0;
-      setProgressMap((prev) => ({ ...prev, [videoId]: 0 }));
+      setCurrentTimeMap((prev) => ({ ...prev, [videoId]: 0 }));
     }
+
+    const activeSpeed = speedMap[videoId] ?? 1;
+    videoEl.playbackRate = activeSpeed;
 
     if (videoEl.readyState < 3) {
       setBufferingMap((prev) => ({ ...prev, [videoId]: true }));
@@ -166,18 +261,27 @@ export function VideoShowcase() {
       playPromise
         .then(() => {
           setActiveIndex(index);
-          scheduleHidePause();
+          scheduleHideControls();
         })
         .catch(() => {
           clearHideTimer();
-          setShowPauseButton(false);
+          setControlsVisible(true);
           setBufferingMap((prev) => ({ ...prev, [videoId]: false }));
           setActiveIndex((current) => (current === index ? null : current));
         });
     } else {
       setActiveIndex(index);
-      scheduleHidePause();
+      scheduleHideControls();
     }
+  };
+
+  const handleStageTap = (index: number, videoId: string) => {
+    const isThisPlaying = activeIndex === index;
+    if (isThisPlaying && !controlsVisible) {
+      scheduleHideControls();
+      return;
+    }
+    togglePlay(index, videoId);
   };
 
   const toggleMute = (index: number, videoId: string) => {
@@ -187,12 +291,110 @@ export function VideoShowcase() {
       videoEl.muted = nextMuted;
     }
     setMutedMap((prev) => ({ ...prev, [videoId]: nextMuted }));
+    if (activeIndex === index) {
+      scheduleHideControls();
+    }
   };
 
-  const handleVideoPlay = (playingIndex: number) => {
+  const cycleSpeed = (index: number, videoId: string) => {
+    const currentSpeed = speedMap[videoId] ?? 1;
+    const currentPos = PLAYBACK_SPEEDS.indexOf(currentSpeed);
+    const nextSpeed = PLAYBACK_SPEEDS[(currentPos + 1) % PLAYBACK_SPEEDS.length];
+    const videoEl = videoRefs.current[index];
+    if (videoEl) {
+      videoEl.playbackRate = nextSpeed;
+    }
+    setSpeedMap((prev) => ({ ...prev, [videoId]: nextSpeed }));
+    if (activeIndex === index) {
+      scheduleHideControls();
+    }
+  };
+
+  const toggleFullscreen = (index: number) => {
+    const frameEl = frameRefs.current[index] as WebKitHTMLElement | null;
+    const videoEl = videoRefs.current[index] as WebKitVideoElement | null;
+    const doc = document as WebKitDocument;
+
+    if (activeIndex === index) {
+      scheduleHideControls();
+    }
+
+    const currentFsEl = document.fullscreenElement ?? doc.webkitFullscreenElement ?? null;
+    if (currentFsEl) {
+      if (document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      } else if (doc.webkitExitFullscreen) {
+        doc.webkitExitFullscreen();
+      }
+      return;
+    }
+
+    // Prefer native iOS Safari video fullscreen fallback when container Fullscreen API isn't supported
+    if (frameEl && typeof frameEl.requestFullscreen === 'function') {
+      frameEl.requestFullscreen().catch(() => {
+        if (videoEl && typeof videoEl.webkitEnterFullscreen === 'function') {
+          videoEl.webkitEnterFullscreen();
+        }
+      });
+      return;
+    }
+
+    if (frameEl && typeof frameEl.webkitRequestFullscreen === 'function') {
+      try {
+        frameEl.webkitRequestFullscreen();
+        return;
+      } catch {
+        // Fallback below for iOS Safari
+      }
+    }
+
+    if (videoEl && typeof videoEl.webkitEnterFullscreen === 'function') {
+      videoEl.webkitEnterFullscreen();
+    }
+  };
+
+  const handleSeekStart = () => {
+    scrubbingRef.current = true;
+    clearHideTimer();
+    setControlsVisible(true);
+  };
+
+  const handleSeekEnd = (index: number) => {
+    scrubbingRef.current = false;
+    if (activeIndex === index) {
+      scheduleHideControls();
+    }
+  };
+
+  const handleSeekChange = (
+    event: ChangeEvent<HTMLInputElement>,
+    index: number,
+    videoId: string,
+  ) => {
+    const nextTime = Number(event.target.value);
+    const videoEl = videoRefs.current[index];
+    if (videoEl && Number.isFinite(nextTime)) {
+      videoEl.currentTime = nextTime;
+    }
+    setCurrentTimeMap((prev) => ({ ...prev, [videoId]: nextTime }));
+  };
+
+  const handleLoadedMetadata = (index: number, videoId: string) => {
+    const videoEl = videoRefs.current[index];
+    if (!videoEl || !Number.isFinite(videoEl.duration)) return;
+    setDurationMap((prev) => ({ ...prev, [videoId]: videoEl.duration }));
+    const savedSpeed = speedMap[videoId] ?? 1;
+    videoEl.playbackRate = savedSpeed;
+  };
+
+  const handleVideoPlay = (playingIndex: number, videoId: string) => {
     pauseOtherVideos(playingIndex);
+    const videoEl = videoRefs.current[playingIndex];
+    if (videoEl) {
+      videoEl.playbackRate = speedMap[videoId] ?? 1;
+    }
     setActiveIndex(playingIndex);
-    scheduleHidePause();
+    scheduleHideControls();
   };
 
   const handleVideoPlaying = (videoId: string) => {
@@ -212,7 +414,7 @@ export function VideoShowcase() {
     setActiveIndex((current) => {
       if (current === index) {
         clearHideTimer();
-        setShowPauseButton(false);
+        setControlsVisible(true);
         return null;
       }
       return current;
@@ -221,30 +423,34 @@ export function VideoShowcase() {
 
   const handleVideoEnded = (index: number, videoId: string) => {
     clearHideTimer();
-    setShowPauseButton(false);
+    setControlsVisible(true);
     setBufferingMap((prev) => ({ ...prev, [videoId]: false }));
     setActiveIndex((current) => (current === index ? null : current));
-    setProgressMap((prev) => ({ ...prev, [videoId]: 0 }));
+    setCurrentTimeMap((prev) => ({ ...prev, [videoId]: 0 }));
   };
 
   const handleMouseReveal = (index: number) => {
     if (activeIndex === index) {
-      scheduleHidePause();
+      scheduleHideControls();
     }
   };
 
   const handleMouseLeave = (index: number) => {
-    if (activeIndex === index) {
+    if (activeIndex === index && !scrubbingRef.current) {
       clearHideTimer();
-      setShowPauseButton(false);
+      setControlsVisible(false);
     }
   };
 
   const handleTimeUpdate = (index: number, videoId: string) => {
     const videoEl = videoRefs.current[index];
-    if (!videoEl || !videoEl.duration || Number.isNaN(videoEl.duration)) return;
-    const ratio = Math.min(Math.max(videoEl.currentTime / videoEl.duration, 0), 1);
-    setProgressMap((prev) => ({ ...prev, [videoId]: ratio }));
+    if (!videoEl || !Number.isFinite(videoEl.duration) || videoEl.duration <= 0) return;
+    if (!durationMap[videoId]) {
+      setDurationMap((prev) => ({ ...prev, [videoId]: videoEl.duration }));
+    }
+    if (!scrubbingRef.current) {
+      setCurrentTimeMap((prev) => ({ ...prev, [videoId]: videoEl.currentTime }));
+    }
   };
 
   const handleVideoError = (id: string) => {
@@ -282,32 +488,38 @@ export function VideoShowcase() {
         <div className="mt-10 sm:mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 lg:gap-7 max-w-[340px] md:max-w-none mx-auto items-stretch">
           {SHOWCASE_VIDEOS.map((video, index) => {
             const isPlaying = activeIndex === index;
-            const isPauseVisible = isPlaying && showPauseButton;
+            const showControls = !isPlaying || controlsVisible;
+            const isFullscreen = fullscreenIndex === index;
             const isBuffering = Boolean(bufferingMap[video.id]);
             const isMuted = Boolean(mutedMap[video.id]);
-            const progress = progressMap[video.id] ?? 0;
+            const currentTime = currentTimeMap[video.id] ?? 0;
+            const duration = durationMap[video.id] ?? 0;
+            const progressRatio = duration > 0 ? Math.min(Math.max(currentTime / duration, 0), 1) : 0;
+            const speed = speedMap[video.id] ?? 1;
             const hasFailed = Boolean(failedVideos[video.id]);
 
             return (
-              <Reveal key={video.id} delayMs={index * 45} className="h-full">
+              <Reveal key={video.id} delayMs={index * 38} className="h-full">
                 <article
-                  className={`h-full rounded-2xl border bg-white dark:bg-[#0D241E] overflow-hidden flex flex-col shadow-[0_4px_20px_-4px_rgba(6,53,44,0.06)] dark:shadow-[0_10px_30px_-8px_rgba(0,0,0,0.45)] hover:-translate-y-1 hover:shadow-[0_14px_30px_-10px_rgba(6,53,44,0.12)] dark:hover:shadow-[0_18px_36px_-10px_rgba(0,0,0,0.6)] transition-[transform,border-color,box-shadow,background-color] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  className={`h-full rounded-2xl border bg-white dark:bg-[#0D241E] overflow-hidden flex flex-col shadow-[0_4px_20px_-4px_rgba(6,53,44,0.06)] dark:shadow-[0_10px_30px_-8px_rgba(0,0,0,0.45)] hover:-translate-y-0.5 hover:shadow-[0_14px_30px_-10px_rgba(6,53,44,0.12)] dark:hover:shadow-[0_18px_36px_-10px_rgba(0,0,0,0.6)] transition-[transform,border-color,box-shadow,background-color] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                     isPlaying
                       ? 'border-[#C9A44C] dark:border-[#D9B253]'
                       : 'border-[#E8E2D5] dark:border-[#1D4238] hover:border-[#C9A44C]/55 dark:hover:border-[#D9B253]/45'
                   }`}
                 >
-                  {/* Vertical 9:16 Video Frame with Custom Mobile & iOS Inline Player */}
+                  {/* Vertical 9:16 Video Frame with Full Custom Inline Player */}
                   <div
                     ref={(el) => {
                       frameRefs.current[index] = el;
                     }}
                     data-video-index={index}
-                    className="relative aspect-[9/16] w-full bg-[#182420] dark:bg-[#071713] overflow-hidden border-b border-[#E8E2D5] dark:border-[#1D4238] select-none shrink-0"
+                    className={`relative w-full bg-[#182420] dark:bg-[#071713] overflow-hidden border-b border-[#E8E2D5] dark:border-[#1D4238] select-none shrink-0 ${
+                      isFullscreen ? 'h-full flex items-center justify-center bg-black' : 'aspect-[9/16]'
+                    }`}
                   >
                     {!hasFailed ? (
                       <div
-                        onClick={() => togglePlay(index, video.id)}
+                        onClick={() => handleStageTap(index, video.id)}
                         onMouseEnter={() => handleMouseReveal(index)}
                         onMouseMove={() => handleMouseReveal(index)}
                         onMouseLeave={() => handleMouseLeave(index)}
@@ -327,7 +539,8 @@ export function VideoShowcase() {
                           disablePictureInPicture
                           muted={isMuted}
                           {...IOS_INLINE_ATTRS}
-                          onPlay={() => handleVideoPlay(index)}
+                          onLoadedMetadata={() => handleLoadedMetadata(index, video.id)}
+                          onPlay={() => handleVideoPlay(index, video.id)}
                           onPlaying={() => handleVideoPlaying(video.id)}
                           onWaiting={() => handleVideoWaiting(video.id)}
                           onCanPlay={() => handleVideoCanPlay(video.id)}
@@ -336,7 +549,7 @@ export function VideoShowcase() {
                           onTimeUpdate={() => handleTimeUpdate(index, video.id)}
                           onError={() => handleVideoError(video.id)}
                           aria-label={`Vídeo: ${video.title}`}
-                          className="w-full h-full object-cover"
+                          className={`w-full h-full ${isFullscreen ? 'object-contain' : 'object-cover'}`}
                         >
                           Seu navegador não suporta reprodução de vídeo HTML5.
                         </video>
@@ -346,13 +559,13 @@ export function VideoShowcase() {
                           <div
                             role="status"
                             aria-label="Carregando vídeo"
-                            className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-20 w-16 h-16 rounded-full bg-black/45 border border-white/25 flex items-center justify-center"
+                            className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-30 w-16 h-16 rounded-full bg-black/50 border border-white/25 flex items-center justify-center"
                           >
-                            <span className="w-7 h-7 rounded-full border-2 border-white/25 border-t-[#E2A417] animate-video-spinner" />
+                            <span className="w-7 h-7 rounded-full border-2 border-white/25 border-t-[#D9B253] animate-video-spinner" />
                           </div>
                         )}
 
-                        {/* Centered 64x64px Play (always visible when paused) / Pause (auto-hides after 2.5s) */}
+                        {/* Centered 64x64px Play / Pause Button (auto-hides after 1.5s while playing) */}
                         <button
                           type="button"
                           onClick={(event) => {
@@ -365,46 +578,110 @@ export function VideoShowcase() {
                             touchAction: 'manipulation',
                             WebkitTapHighlightColor: 'transparent',
                           }}
-                          className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10 w-16 h-16 rounded-full flex items-center justify-center active:scale-95 transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                          className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-20 w-16 h-16 rounded-full flex items-center justify-center active:scale-95 transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                             isBuffering
                               ? 'opacity-0 pointer-events-none'
                               : !isPlaying
-                                ? 'bg-[#06352C]/80 border border-[#E2A417]/70 text-white shadow-lg opacity-100 pointer-events-auto'
-                                : isPauseVisible
-                                  ? 'bg-black/40 border border-white/30 text-white opacity-80 hover:opacity-100 pointer-events-auto'
-                                  : 'bg-black/40 border border-white/30 text-white opacity-0 pointer-events-none'
+                                ? 'bg-[#06352C]/85 border border-[#D9B253]/75 text-white shadow-lg opacity-100 pointer-events-auto'
+                                : showControls
+                                  ? 'bg-black/45 border border-white/30 text-white opacity-90 hover:opacity-100 pointer-events-auto'
+                                  : 'bg-black/45 border border-white/30 text-white opacity-0 pointer-events-none'
                           }`}
                         >
                           {isPlaying ? <PauseIcon /> : <PlayIcon />}
                         </button>
 
-                        {/* Top-Right 44x44px Discreet Audio Mute / Unmute Button (zero backdrop-filter) */}
-                        <button
-                          type="button"
-                          onClick={(event) => {
-                            event.stopPropagation();
-                            toggleMute(index, video.id);
-                          }}
-                          aria-label={isMuted ? 'Ativar som do vídeo' : 'Silenciar vídeo'}
-                          aria-pressed={isMuted}
-                          style={{
-                            touchAction: 'manipulation',
-                            WebkitTapHighlightColor: 'transparent',
-                          }}
-                          className="absolute top-3 right-3 z-10 w-11 h-11 rounded-full bg-black/40 border border-white/25 text-white flex items-center justify-center active:scale-95 transition-[transform,opacity] duration-220 ease-[cubic-bezier(0.22,1,0.36,1)] opacity-85 hover:opacity-100"
-                        >
-                          {isMuted ? <VolumeOffIcon /> : <VolumeOnIcon />}
-                        </button>
-
-                        {/* Ultra-thin 3px Gold Progress Bar along Bottom Edge */}
+                        {/* Top-Right Stacked Circular Controls: Audio (Mute) + Fullscreen (zero backdrop-filter) */}
                         <div
-                          aria-hidden="true"
-                          className="pointer-events-none absolute bottom-0 left-0 right-0 h-[3px] bg-black/25 z-10 overflow-hidden"
+                          onClick={(event) => event.stopPropagation()}
+                          className={`absolute top-3 right-3 z-20 flex flex-col gap-2 transition-opacity duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                            showControls
+                              ? 'opacity-100 pointer-events-auto'
+                              : 'opacity-0 pointer-events-none'
+                          }`}
                         >
-                          <div
-                            className="h-full w-full origin-left bg-[#E2A417]"
-                            style={{ transform: `scaleX(${progress})` }}
-                          />
+                          <button
+                            type="button"
+                            onClick={() => toggleMute(index, video.id)}
+                            aria-label={isMuted ? 'Ativar som do vídeo' : 'Silenciar vídeo'}
+                            aria-pressed={isMuted}
+                            style={{
+                              touchAction: 'manipulation',
+                              WebkitTapHighlightColor: 'transparent',
+                            }}
+                            className="w-10 h-10 rounded-full bg-black/50 border border-white/25 text-white flex items-center justify-center hover:bg-black/70 active:scale-95 transition-[transform,background-color] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                          >
+                            {isMuted ? <VolumeOffIcon /> : <VolumeOnIcon />}
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => toggleFullscreen(index)}
+                            aria-label={isFullscreen ? 'Sair da tela cheia' : 'Expandir vídeo em tela cheia'}
+                            aria-pressed={isFullscreen}
+                            style={{
+                              touchAction: 'manipulation',
+                              WebkitTapHighlightColor: 'transparent',
+                            }}
+                            className="w-10 h-10 rounded-full bg-black/50 border border-white/25 text-white flex items-center justify-center hover:bg-black/70 active:scale-95 transition-[transform,background-color] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                          >
+                            {isFullscreen ? <FullscreenExitIcon /> : <FullscreenEnterIcon />}
+                          </button>
+                        </div>
+
+                        {/* Minimalist Bottom Control Bar: Scrubbable Range + mm:ss / mm:ss + 1x/2x/3x */}
+                        <div
+                          onClick={(event) => event.stopPropagation()}
+                          className={`absolute inset-x-0 bottom-0 z-20 px-3 pt-7 pb-2.5 bg-gradient-to-t from-black/80 via-black/40 to-transparent transition-opacity duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                            showControls
+                              ? 'opacity-100 pointer-events-auto'
+                              : 'opacity-0 pointer-events-none'
+                          }`}
+                        >
+                          {/* Scrubbable Progress Bar */}
+                          <div className="relative flex items-center h-5">
+                            <div
+                              aria-hidden="true"
+                              className="pointer-events-none absolute inset-x-0 h-1 rounded-full bg-white/30 overflow-hidden"
+                            >
+                              <div
+                                className="h-full w-full origin-left bg-[#D9B253]"
+                                style={{ transform: `scaleX(${progressRatio})` }}
+                              />
+                            </div>
+                            <input
+                              type="range"
+                              min={0}
+                              max={duration > 0 ? duration : 100}
+                              step={0.1}
+                              value={duration > 0 ? currentTime : 0}
+                              onPointerDown={handleSeekStart}
+                              onPointerUp={() => handleSeekEnd(index)}
+                              onMouseDown={handleSeekStart}
+                              onMouseUp={() => handleSeekEnd(index)}
+                              onTouchStart={handleSeekStart}
+                              onTouchEnd={() => handleSeekEnd(index)}
+                              onChange={(event) => handleSeekChange(event, index, video.id)}
+                              aria-label={`Progresso do vídeo ${video.title}`}
+                              className="video-scrubber relative z-10 w-full h-5"
+                            />
+                          </div>
+
+                          {/* Time Readout (mm:ss / mm:ss) + Playback Speed Toggle (1x / 2x / 3x) */}
+                          <div className="mt-0.5 flex items-center justify-between gap-2">
+                            <span className="text-[11px] font-medium text-white/95 tabular-nums tracking-tight">
+                              {formatTime(currentTime)} / {formatTime(duration)}
+                            </span>
+
+                            <button
+                              type="button"
+                              onClick={() => cycleSpeed(index, video.id)}
+                              aria-label={`Velocidade de reprodução ${speed}x. Toque para alternar entre 1x, 2x e 3x`}
+                              className="min-w-[36px] h-7 px-2 rounded-lg bg-black/50 border border-white/25 text-[11px] font-semibold text-[#F3DC96] tabular-nums flex items-center justify-center hover:bg-black/70 hover:border-[#D9B253]/70 active:scale-95 transition-[transform,background-color,border-color] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                            >
+                              {speed}x
+                            </button>
+                          </div>
                         </div>
                       </div>
                     ) : (

@@ -3,6 +3,7 @@ import { Menu, X } from 'lucide-react';
 import { BRAND, buildWhatsAppUrl } from '../data/brand';
 import { getStoreStatus } from '../utils/storeHours';
 import { MoonIcon, SunIcon, WhatsAppIcon } from './BrandIcons';
+import { ChristmasLightsGarland } from './ChristmasDecorations';
 
 const NAV_ITEMS = [
   { label: 'Serviços', href: '#servicos' },
@@ -213,6 +214,9 @@ export function Header({ isDark, onToggleTheme }: HeaderProps) {
           </button>
         </div>
       </div>
+
+      {/* Subtle Christmas String Lights hanging softly below the Header bottom edge */}
+      {!menuOpen && <ChristmasLightsGarland />}
 
       {/* Smooth Accessible Mobile Drawer (opacity + translateY + scale, GPU-only, safe-area aware) */}
       <div
